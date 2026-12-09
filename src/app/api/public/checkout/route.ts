@@ -13,7 +13,7 @@ const checkoutSchema = z.object({
   whatsapp: z.string().max(30).optional(),
   email: z.string().email().optional().or(z.literal("")),
   paymentMethod: z.enum(["orange_money", "mtn_momo", "bank_transfer", "online_card"]),
-  paymentReference: z.string().min(3).max(120),
+  paymentReference: z.string().max(120).optional().or(z.literal("")),
   paymentEvidenceUrl: z.string().url().optional().or(z.literal("")),
   marketingConsent: z.boolean().optional(),
   notes: z.string().max(500).optional(),
@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
     const result = await submitOnlineOrder({
       ...body,
       email: body.email || undefined,
+      paymentReference: body.paymentReference?.trim() || undefined,
       paymentEvidenceUrl: body.paymentEvidenceUrl || undefined,
     });
 

@@ -142,9 +142,10 @@ async function seed() {
             instructions: "Dial *144# to send via Orange Money and enter your Transaction ID below.",
           },
           mtnMomo: {
-            number: "+231 88 555 0190",
+            number: "0888524042",
             name: "Jesse Pratt Ministry",
-            instructions: "Dial *156# to send via Lonestar MTN MoMo and enter your Transaction Reference below.",
+            instructions:
+              "Dial *156*1*1*0888524042*<amount># (e.g. *156*1*1*0888524042*25# for $25, *50# for $50, *100# for $100) via Lonestar MTN MoMo and enter your Transaction Reference below.",
           },
           bankTransfer: {
             bank: "Ecobank Liberia",

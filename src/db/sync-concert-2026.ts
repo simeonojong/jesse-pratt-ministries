@@ -33,10 +33,10 @@ async function syncRealConcertDetails() {
               "Dial *144# to send via Orange Money to +231-777-429-913 and enter your Transaction Reference below.",
           },
           mtnMomo: {
-            number: "+231-775-238-754",
+            number: "0888524042",
             name: "Jesse Pratt Ministries (JPM)",
             instructions:
-              "Dial *156# to send via Lonestar MTN MoMo to +231-775-238-754 and enter your Transaction Reference below.",
+              "Dial *156*1*1*0888524042*<amount># (e.g. *156*1*1*0888524042*25# for $25, *50# for $50, *100# for $100) via Lonestar MTN MoMo and enter your Transaction Reference below.",
           },
           bankTransfer: {
             bank: "Ecobank Liberia",

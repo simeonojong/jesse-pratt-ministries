@@ -23,7 +23,7 @@ export interface OnlineCheckoutInput {
   whatsapp?: string;
   email?: string;
   paymentMethod: "orange_money" | "mtn_momo" | "bank_transfer" | "online_card";
-  paymentReference: string;
+  paymentReference?: string;
   paymentEvidenceUrl?: string;
   marketingConsent?: boolean;
   notes?: string;
@@ -33,14 +33,7 @@ export async function submitOnlineOrder(input: OnlineCheckoutInput) {
   if (input.quantity < 1 || input.quantity > 20) {
     throw new DomainError("Quantity must be between 1 and 20", 400, "INVALID_QTY");
   }
-  const cleanRef = input.paymentReference.trim().toUpperCase();
-  if (!cleanRef) {
-    throw new DomainError(
-      "Payment transaction reference is required for verification",
-      400,
-      "MISSING_PAYMENT_REF"
-    );
-  }
+  const cleanRef = input.paymentReference?.trim().toUpperCase() || null;
 
   const result = await db.transaction(async (tx) => {
     // 1. Lock ticket category row FOR UPDATE to prevent overselling

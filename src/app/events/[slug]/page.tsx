@@ -10,10 +10,13 @@ export const dynamic = "force-dynamic";
 
 export default async function EventPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ category?: string }>;
 }) {
   const { slug } = await params;
+  const { category: initialCategoryId } = await searchParams;
 
   const [event] = await db
     .select()
@@ -87,6 +90,7 @@ export default async function EventPage({
         eventId={event.id}
         eventName={event.name}
         categories={categories}
+        initialCategoryId={initialCategoryId}
         paymentInstructions={event.paymentInstructions ?? {}}
       />
     </div>
