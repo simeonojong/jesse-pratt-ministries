@@ -51,14 +51,14 @@ export function ConcertCountdown({ targetIso }: { targetIso: string }) {
   ];
 
   return (
-    <div className="rounded-xl border border-white/15 bg-[#052659]/55 p-4 sm:p-5">
+    <div className="rounded-xl border border-white/15 bg-[#052659]/55 p-3 sm:p-5">
       <div className="grid grid-cols-4 divide-x divide-white/15 text-center">
         {units.map((u) => (
-          <div key={u.label} className="px-2">
-            <div className="font-display text-3xl sm:text-4xl font-bold tabular-nums tracking-tight text-white">
+          <div key={u.label} className="px-1 sm:px-2">
+            <div className="font-display text-2xl sm:text-4xl font-bold tabular-nums tracking-tight text-white">
               {u.value}
             </div>
-            <div className="mt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#C1E8FF]/80">
+            <div className="mt-1 text-[9px] sm:text-[11px] font-medium uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#C1E8FF]/80">
               {u.label}
             </div>
           </div>

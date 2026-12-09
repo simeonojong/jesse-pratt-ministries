@@ -45,32 +45,32 @@ export default async function HomePage() {
     <div className="min-h-screen bg-white text-[#021024]">
       {/* 1. HERO — Clean Architectural Split Hero with Full Live Stage Photograph */}
       <section className="border-b border-[#021024]/10 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6 space-y-6">
-              <h1 className="font-display text-5xl sm:text-6xl lg:text-[68px] leading-[1.02] tracking-[-0.035em] text-[#021024]">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-16">
+          <div className="grid items-center gap-8 sm:gap-10 lg:gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6 space-y-5 sm:space-y-6">
+              <h1 className="font-display text-[42px] sm:text-6xl lg:text-[68px] leading-[1.02] tracking-[-0.035em] text-[#021024]">
                 <span className="block font-light text-[#5483B3]">Carrying</span>
-                <span className="mt-1 flex items-center gap-4">
+                <span className="mt-1 flex items-center gap-3 sm:gap-4">
                   <span
                     aria-hidden="true"
-                    className="inline-flex items-center gap-[4px] h-11 shrink-0"
+                    className="inline-flex items-center gap-[3.5px] sm:gap-[4px] h-9 sm:h-11 shrink-0"
                   >
-                    <span className="w-[2.5px] h-4 bg-[#021024]" />
-                    <span className="w-[2.5px] h-7 bg-[#052659]" />
-                    <span className="w-[2.5px] h-11 bg-[#5483B3]" />
-                    <span className="w-[2.5px] h-8 bg-[#7DA0CA]" />
-                    <span className="w-[2.5px] h-10 bg-[#052659]" />
-                    <span className="w-[2.5px] h-6 bg-[#021024]" />
-                    <span className="w-[2.5px] h-3.5 bg-[#021024]" />
+                    <span className="w-[2.5px] h-3.5 sm:h-4 bg-[#021024]" />
+                    <span className="w-[2.5px] h-6 sm:h-7 bg-[#052659]" />
+                    <span className="w-[2.5px] h-9 sm:h-11 bg-[#5483B3]" />
+                    <span className="w-[2.5px] h-7 sm:h-8 bg-[#7DA0CA]" />
+                    <span className="w-[2.5px] h-8 sm:h-10 bg-[#052659]" />
+                    <span className="w-[2.5px] h-5 sm:h-6 bg-[#021024]" />
+                    <span className="w-[2.5px] h-3 sm:h-3.5 bg-[#021024]" />
                   </span>
                   <span className="font-extrabold text-[#052659]">Gospel</span>
                 </span>
                 <span className="block font-extrabold text-[#021024]">Worship</span>
               </h1>
 
-              <div className="h-[2px] w-32 bg-[#052659]" />
+              <div className="h-[2px] w-24 sm:w-32 bg-[#052659]" />
 
-              <p className="max-w-md text-[15px] leading-relaxed text-[#5483B3]">
+              <p className="max-w-md text-sm sm:text-[15px] leading-relaxed text-[#5483B3]">
                 Live concerts, original gospel recordings, and ministry gatherings rooted in
                 Christ, Culture, and Family across Liberia.
               </p>
@@ -101,15 +101,15 @@ export default async function HomePage() {
       )}
 
       {/* 3. PHOTOGRAPHY ARCHIVE */}
-      <section id="gallery" className="bg-white py-24 px-4 sm:px-6 border-b border-[#7DA0CA]/20">
+      <section id="gallery" className="bg-white py-14 sm:py-20 lg:py-24 px-4 sm:px-6 border-b border-[#7DA0CA]/20">
         <div className="mx-auto max-w-7xl">
           <MinistryGallery />
         </div>
       </section>
 
       {/* 4. ABOUT JESSE PRATT */}
-      <section id="about" className="bg-[#F2F5F9] py-24 px-4 sm:px-6">
-        <div className="mx-auto max-w-7xl grid gap-14 lg:grid-cols-12 items-center">
+      <section id="about" className="bg-[#F2F5F9] py-14 sm:py-20 lg:py-24 px-4 sm:px-6">
+        <div className="mx-auto max-w-7xl grid gap-8 sm:gap-12 lg:gap-14 lg:grid-cols-12 items-center">
           <div className="lg:col-span-5 grid grid-cols-12 gap-3 items-end">
             <div className="col-span-8 bg-[#021024] rounded-xl aspect-[3/4] overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -156,11 +156,11 @@ export default async function HomePage() {
       </section>
 
       {/* 5. DISCOGRAPHY & PAST EVENTS — #052659 Royal Sanctuary Blue */}
-      <section id="music" className="bg-[#052659] text-white py-24 px-4 sm:px-6">
-        <div className="mx-auto max-w-7xl space-y-16">
+      <section id="music" className="bg-[#052659] text-white py-14 sm:py-20 lg:py-24 px-4 sm:px-6">
+        <div className="mx-auto max-w-7xl space-y-12 sm:space-y-16">
           <div>
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-7 sm:mb-10">
+              <h2 className="font-display text-2xl sm:text-4xl font-bold text-white">
                 Music & Live Releases
               </h2>
               <Link
@@ -203,8 +203,8 @@ export default async function HomePage() {
       </section>
 
       {/* 6. BOOKINGS & SPONSORSHIPS */}
-      <section id="bookings" className="bg-white py-24 px-4 sm:px-6">
-        <div className="mx-auto max-w-7xl grid gap-14 lg:grid-cols-12 items-start">
+      <section id="bookings" className="bg-white py-14 sm:py-20 lg:py-24 px-4 sm:px-6">
+        <div className="mx-auto max-w-7xl grid gap-10 lg:gap-14 lg:grid-cols-12 items-start">
           <div className="lg:col-span-5 space-y-6">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#021024]">
               Bookings & Sponsorships

@@ -71,20 +71,20 @@ export function MinistryGallery() {
 
   return (
     <div className="space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-stone-200 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-stone-200 pb-5">
         <div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#021024]">
+          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#021024]">
             Live Ministry Archive
           </h2>
         </div>
 
-        <div className="flex flex-wrap gap-6 text-xs font-semibold uppercase tracking-[0.14em]">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-5 text-xs font-semibold uppercase tracking-[0.12em]">
           {filters.map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`pb-1.5 border-b-2 transition ${
+              className={`shrink-0 whitespace-nowrap pb-1.5 border-b-2 transition ${
                 filter === f
                   ? "border-[#052659] text-[#021024]"
                   : "border-transparent text-[#7DA0CA] hover:text-[#052659]"
@@ -96,14 +96,18 @@ export function MinistryGallery() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 auto-rows-[250px]">
-        {visible.map((item) => (
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 auto-rows-[165px] sm:auto-rows-[220px] md:auto-rows-[250px]">
+        {visible.map((item, idx) => (
           <button
             key={item.src}
             type="button"
             onClick={() => setSelected(item)}
-            className={`group relative overflow-hidden bg-stone-900 text-left focus:outline-none ${
-              filter === "All" && item.span ? item.span : ""
+            className={`group relative overflow-hidden rounded-xl sm:rounded-none bg-stone-900 text-left focus:outline-none ${
+              filter === "All" && item.span
+                ? idx === 0
+                  ? "col-span-2 row-span-2"
+                  : item.span
+                : ""
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

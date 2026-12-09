@@ -37,10 +37,10 @@ export function ConcertShowcase({
   const activeTier = categories.find((c) => c.id === activeId) ?? categories[0];
 
   return (
-    <section id="concert" className="bg-[#021024] text-white py-20 px-4 sm:px-6">
-      <div className="mx-auto max-w-7xl space-y-14">
+    <section id="concert" className="bg-[#021024] text-white py-12 sm:py-20 px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-10 sm:space-y-14">
         {/* Clean Aligned 12-Column Editorial Grid */}
-        <div className="grid gap-10 lg:grid-cols-12 items-start">
+        <div className="grid gap-8 lg:gap-10 lg:grid-cols-12 items-start">
           {/* Left: Clean Uncluttered Flyer */}
           <div className="lg:col-span-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -66,7 +66,7 @@ export function ConcertShowcase({
             <ConcertCountdown targetIso="2026-12-20T17:30:00Z" />
 
             {/* Aligned Key Facts Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-b border-white/10 pb-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 border-b border-white/10 pb-6">
               <div>
                 <div className="text-xs text-[#7DA0CA]">Date</div>
                 <div className="mt-1 text-sm font-semibold text-white">December 20, 2026</div>
@@ -75,7 +75,7 @@ export function ConcertShowcase({
                 <div className="text-xs text-[#7DA0CA]">Time</div>
                 <div className="mt-1 text-sm font-semibold text-white">5:30 PM Prompt</div>
               </div>
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <div className="text-xs text-[#7DA0CA]">Venue</div>
                 <div className="mt-1 text-sm font-semibold text-white">{venue}</div>
               </div>
@@ -140,23 +140,23 @@ export function ConcertShowcase({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
                   <Link
                     href={`/events/${slug}`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#C1E8FF] px-5 py-2.5 text-xs font-bold text-[#021024] hover:bg-white transition"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C1E8FF] px-5 py-3 sm:py-2.5 text-xs font-bold text-[#021024] hover:bg-white transition"
                   >
                     Reserve {activeTier.name}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
                     href="/claim-ticket"
-                    className="rounded-lg border border-[#C1E8FF]/40 bg-white/10 px-4 py-2.5 text-xs font-semibold text-[#C1E8FF] hover:bg-white/20 transition"
+                    className="inline-flex items-center justify-center rounded-lg border border-[#C1E8FF]/40 bg-white/10 px-4 py-3 sm:py-2.5 text-xs font-semibold text-[#C1E8FF] hover:bg-white/20 transition"
                   >
                     Already Bought a Ticket?
                   </Link>
                   <Link
                     href="/tickets"
-                    className="rounded-lg border border-white/20 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/10 transition"
+                    className="inline-flex items-center justify-center rounded-lg border border-white/20 px-4 py-3 sm:py-2.5 text-xs font-semibold text-white hover:bg-white/10 transition"
                   >
                     Verify Pass
                   </Link>

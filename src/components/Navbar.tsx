@@ -231,7 +231,7 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#021024]/10 bg-white px-4 py-4 md:hidden space-y-1.5 text-sm font-medium text-[#021024] shadow-lg">
+        <div className="border-t border-[#021024]/10 bg-white px-4 py-4 pb-safe md:hidden space-y-1.5 text-sm font-medium text-[#021024] shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto">
           {user ? (
             <>
               <div className="px-3 py-2 mb-2 rounded-xl bg-[#F2F5F9] flex items-center justify-between">

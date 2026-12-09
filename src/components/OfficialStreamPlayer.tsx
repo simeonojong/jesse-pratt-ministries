@@ -222,7 +222,7 @@ export function OfficialStreamPlayer({
             {/* Official Embedded Platform Stream Player (Registers Official Streams) */}
             {isOpen && embedUrl && selectedPlatform && (
               <div
-                className={`rounded-xl p-4 space-y-3 ${
+                className={`rounded-xl p-3 sm:p-4 space-y-3 overflow-hidden max-w-full ${
                   isDark
                     ? "bg-[#021024]/70 border border-white/10"
                     : "bg-[#F2F5F9] border border-[#7DA0CA]/25"

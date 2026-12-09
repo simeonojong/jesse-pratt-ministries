@@ -180,17 +180,17 @@ export function CommunityChatPanel({
   );
 
   return (
-    <div className="rounded-[26px] border border-[#7DA0CA]/25 bg-white shadow-sm overflow-hidden flex flex-col h-[74vh] min-h-[500px]">
+    <div className="rounded-[24px] border border-[#7DA0CA]/25 bg-white shadow-sm overflow-hidden flex flex-col h-[calc(100dvh-225px)] min-h-[380px] sm:h-[72vh] sm:min-h-[500px]">
       {/* Live Presence & Group Chat Bar */}
-      <div className="border-b border-[#7DA0CA]/20 px-4 py-3 space-y-2.5 bg-[#F2F5F9]/80">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+      <div className="border-b border-[#7DA0CA]/20 px-3 sm:px-4 py-2.5 sm:py-3 space-y-2 bg-[#F2F5F9]/80">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1.5 min-w-0">
             {rooms.map((room) => (
               <button
                 key={room.slug}
                 type="button"
                 onClick={() => setActiveRoom(room.slug)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${
                   activeRoom === room.slug
                     ? "bg-[#052659] text-white"
                     : "bg-white text-[#5483B3] hover:text-[#021024]"
@@ -202,19 +202,19 @@ export function CommunityChatPanel({
             <button
               type="button"
               onClick={() => setShowNewRoom(true)}
-              className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#5483B3] bg-white px-3 py-1.5 text-xs font-semibold text-[#052659] hover:bg-[#C1E8FF]/40"
+              className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full border border-dashed border-[#5483B3] bg-white px-3 py-1.5 text-xs font-semibold text-[#052659] hover:bg-[#C1E8FF]/40"
             >
-              <Plus className="h-3.5 w-3.5" /> New Group
+              <Plus className="h-3.5 w-3.5" /> New
             </button>
           </div>
 
           {/* Live Online Counter */}
-          <div className="inline-flex items-center gap-2 rounded-full bg-white border border-emerald-200 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+          <div className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
-            {onlineUsers.length} Live Now
+            {onlineUsers.length} Live
           </div>
         </div>
 

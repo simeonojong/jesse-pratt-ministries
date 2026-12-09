@@ -63,7 +63,7 @@ export function PublicInquiryForms() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap gap-8 border-b border-stone-200 text-xs font-semibold uppercase tracking-[0.14em]">
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-6 sm:gap-8 border-b border-stone-200 text-xs font-semibold uppercase tracking-[0.12em]">
         {(
           [
             { id: "booking", label: "Bookings" },

@@ -40,10 +40,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen overflow-x-hidden bg-[#F2F5F9] text-[#021024] antialiased">
+    <html lang="en" className="overflow-x-clip">
+      <body className="min-h-screen overflow-x-clip bg-[#F2F5F9] text-[#021024] antialiased">
         <Navbar />
-        <main>{children}</main>
+        <main className="overflow-x-clip">{children}</main>
         <PwaInstallPrompt />
       </body>
     </html>
