@@ -176,6 +176,22 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId)]
 );
 
+export const passwordResetTokens = pgTable(
+  "password_reset_tokens",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull(),
+    channel: text("channel").notNull().default("whatsapp"), // "whatsapp" | "email"
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("password_reset_tokens_user_idx").on(t.userId, t.expiresAt)]
+);
+
 // ── 2. Audience CRM (Contacts) ───────────────────────────────────────────────
 
 export const contacts = pgTable(

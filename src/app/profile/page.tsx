@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Camera, CheckCircle2, KeyRound, Save, Trash2, User } from "lucide-react";
+import { Camera, CheckCircle2, Eye, EyeOff, KeyRound, Save, Trash2, User } from "lucide-react";
 
 interface ProfileData {
   id: string;
@@ -55,6 +55,7 @@ export default function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
 
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPass, setSavingPass] = useState(false);
@@ -312,9 +313,19 @@ export default function ProfilePage() {
         onSubmit={handleChangePassword}
         className="rounded-3xl border border-[#7DA0CA]/25 bg-white p-6 shadow-sm space-y-4"
       >
-        <div className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-[#052659]" />
-          <h2 className="font-display text-lg font-bold text-[#021024]">Change Password</h2>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <KeyRound className="h-4 w-4 text-[#052659]" />
+            <h2 className="font-display text-lg font-bold text-[#021024]">Change Password</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowPasswords((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-lg bg-[#F2F5F9] px-2.5 py-1 text-xs font-semibold text-[#5483B3] hover:text-[#021024]"
+          >
+            {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {showPasswords ? "Hide" : "Show"}
+          </button>
         </div>
 
         <div className="grid gap-4">
@@ -323,7 +334,7 @@ export default function ProfilePage() {
               Current Password *
             </label>
             <input
-              type="password"
+              type={showPasswords ? "text" : "password"}
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
@@ -337,7 +348,7 @@ export default function ProfilePage() {
                 New Password *
               </label>
               <input
-                type="password"
+                type={showPasswords ? "text" : "password"}
                 required
                 minLength={6}
                 value={newPassword}
@@ -351,7 +362,7 @@ export default function ProfilePage() {
                 Confirm New Password *
               </label>
               <input
-                type="password"
+                type={showPasswords ? "text" : "password"}
                 required
                 minLength={6}
                 value={confirmPassword}

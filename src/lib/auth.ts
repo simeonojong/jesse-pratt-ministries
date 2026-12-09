@@ -49,11 +49,15 @@ export function hashToken(rawToken: string): string {
 
 export async function createSession(
   userId: string,
-  meta?: { ipAddress?: string | null; userAgent?: string | null }
+  meta?: { ipAddress?: string | null; userAgent?: string | null; rememberMe?: boolean }
 ): Promise<{ rawToken: string; expiresAt: Date }> {
   const rawToken = crypto.randomBytes(32).toString("hex");
   const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
+  const ttlMs =
+    meta?.rememberMe === false
+      ? 12 * 60 * 60 * 1000 // 12 hours for session-only sign-in
+      : 30 * 24 * 60 * 60 * 1000; // 30 days when "Keep me signed in" is checked
+  const expiresAt = new Date(Date.now() + ttlMs);
 
   await db.insert(sessions).values({
     userId,

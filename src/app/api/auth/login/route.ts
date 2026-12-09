@@ -16,6 +16,7 @@ import { handleApiError } from "@/lib/http";
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(4),
+  rememberMe: z.boolean().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -47,9 +48,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
 
+    const rememberMe = body.rememberMe !== false;
     const { rawToken, expiresAt } = await createSession(user.id, {
       ipAddress: ip,
       userAgent: req.headers.get("user-agent"),
+      rememberMe,
     });
 
     await writeAuditLog({
@@ -76,7 +79,7 @@ export async function POST(req: NextRequest) {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      expires: expiresAt,
+      ...(rememberMe ? { expires: expiresAt } : {}),
     });
 
     return res;
