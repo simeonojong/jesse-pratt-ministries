@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/outfit/400.css";
 import "@fontsource/outfit/500.css";
 import "@fontsource/outfit/600.css";
@@ -10,11 +10,27 @@ import "@fontsource/plus-jakarta-sans/600.css";
 import "@fontsource/plus-jakarta-sans/700.css";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
+import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
 
 export const metadata: Metadata = {
   title: "Jesse Pratt Ministries | Official Platform",
   description:
-    "Official digital platform for Liberian gospel minister Jesse Pratt — Concert 2026 tickets, music, gallery, and ministry operations.",
+    "Official digital platform for Liberian gospel minister Jesse Pratt — Concert 2026 tickets, music, gallery, community, and ministry operations.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Jesse Pratt",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#021024",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({
@@ -24,9 +40,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#F2F5F9] text-[#021024] antialiased">
+      <body className="min-h-screen overflow-x-hidden bg-[#F2F5F9] text-[#021024] antialiased">
         <Navbar />
         <main>{children}</main>
+        <PwaInstallPrompt />
       </body>
     </html>
   );

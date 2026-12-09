@@ -296,19 +296,19 @@ export default function AdminDashboardPage() {
     "w-full rounded-2xl border border-[#7DA0CA]/30 bg-[#F2F5F9] px-4 py-2.5 text-sm text-[#021024] focus:border-[#052659] focus:bg-white focus:outline-none";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-7">
+    <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-6 space-y-6 pb-24 md:pb-10">
       {/* Quixotic Welcome Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#021024]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#021024]">
           Welcome Back, <span className="font-normal text-[#7DA0CA]">Jesse</span>
         </h1>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#7DA0CA]/25 bg-white px-4 py-2 text-xs font-medium text-[#021024] shadow-xs">
-            <Calendar className="h-3.5 w-3.5 text-[#5483B3]" />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex-1 sm:flex-initial inline-flex items-center gap-2 rounded-full border border-[#7DA0CA]/25 bg-white px-3.5 py-2 text-xs font-medium text-[#021024] shadow-xs min-w-0">
+            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#5483B3]" />
             <select
               value={data.activeEvent?.id || ""}
               onChange={(e) => load(e.target.value)}
-              className="bg-transparent focus:outline-none font-semibold text-[#021024]"
+              className="w-full bg-transparent focus:outline-none font-semibold text-[#021024] truncate"
             >
               {data.events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
@@ -341,8 +341,8 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Pill Section Switcher */}
-      <div className="flex flex-wrap gap-1.5 rounded-full bg-white p-1.5 border border-[#7DA0CA]/20 shadow-xs w-fit">
+      {/* Horizontally Scrollable Mobile-Friendly Pill Switcher */}
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 rounded-2xl sm:rounded-full bg-white p-1.5 border border-[#7DA0CA]/20 shadow-xs max-w-full">
         {[
           { id: "overview", label: "Overview" },
           { id: "allocations", label: "Allocations & Events" },
@@ -356,7 +356,7 @@ export default function AdminDashboardPage() {
           <button
             key={t.id}
             onClick={() => setTab(t.id as typeof tab)}
-            className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition ${
               tab === t.id
                 ? "bg-[#052659] text-white shadow-xs"
                 : "text-[#5483B3] hover:text-[#021024] hover:bg-[#F2F5F9]"

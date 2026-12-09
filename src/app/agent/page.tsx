@@ -289,10 +289,10 @@ export default function AgentPortalPage() {
     "w-full rounded-2xl border border-[#7DA0CA]/30 bg-[#F2F5F9] px-4 py-2.5 text-sm text-[#021024] focus:border-[#052659] focus:bg-white focus:outline-none";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-6 space-y-6 pb-24 md:pb-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#021024]">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#021024]">
             Welcome Back, <span className="font-normal text-[#7DA0CA]">{firstName}</span>
           </h1>
           {data.activeEvent && (
@@ -354,10 +354,10 @@ export default function AgentPortalPage() {
         </>
       )}
 
-      {/* Pill Tabs */}
-      <div className="flex flex-wrap gap-1.5 rounded-full bg-white p-1.5 border border-[#7DA0CA]/20 shadow-xs w-fit">
+      {/* Horizontally Scrollable Mobile Pill Tabs */}
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 rounded-2xl sm:rounded-full bg-white p-1.5 border border-[#7DA0CA]/20 shadow-xs max-w-full">
         {[
-          { id: "register", label: "Register Ticket Holder" },
+          { id: "register", label: "Register Ticket" },
           { id: "bulk", label: "Bulk Upload" },
           { id: "remit", label: "Submit Remittance" },
           { id: "tickets", label: `My Tickets (${data.tickets.length})` },
@@ -368,7 +368,7 @@ export default function AgentPortalPage() {
               setTab(t.id as typeof tab);
               setNotice(null);
             }}
-            className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition ${
               tab === t.id
                 ? "bg-[#052659] text-white"
                 : "text-[#5483B3] hover:text-[#021024] hover:bg-[#F2F5F9]"

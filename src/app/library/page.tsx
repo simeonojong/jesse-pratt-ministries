@@ -58,7 +58,7 @@ export default function MinistryLibraryPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 rounded-xl bg-white p-1 border border-[#7DA0CA]/25 shadow-2xs">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 rounded-xl bg-white p-1 border border-[#7DA0CA]/25 shadow-2xs max-w-full">
           {[
             { id: "songs", label: `Songs (${data.songs.length})`, icon: Music },
             { id: "videos", label: `Videos (${data.videos.length})`, icon: Video },
@@ -70,7 +70,7 @@ export default function MinistryLibraryPage() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id as typeof tab)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                   tab === t.id
                     ? "bg-[#052659] text-white"
                     : "text-[#5483B3] hover:text-[#021024] hover:bg-[#F2F5F9]"

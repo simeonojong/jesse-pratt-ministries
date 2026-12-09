@@ -223,52 +223,103 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#021024]/10 bg-white px-4 py-4 md:hidden space-y-3 text-sm font-medium text-[#021024]">
-          <Link href="/#concert" onClick={() => setMobileOpen(false)} className="block py-1">
-            Concert 2026
-          </Link>
-          <Link href="/#gallery" onClick={() => setMobileOpen(false)} className="block py-1">
-            Gallery
-          </Link>
-          <Link href="/#about" onClick={() => setMobileOpen(false)} className="block py-1">
-            About
-          </Link>
-          <Link href="/#music" onClick={() => setMobileOpen(false)} className="block py-1">
-            Music
-          </Link>
-          <Link href="/#bookings" onClick={() => setMobileOpen(false)} className="block py-1">
-            Bookings
-          </Link>
-          <Link href="/tickets" onClick={() => setMobileOpen(false)} className="block py-1 font-semibold text-[#052659]">
-            Find My Ticket
-          </Link>
-          <div className="pt-3 border-t border-[#021024]/10 flex items-center gap-2">
-            {user && portal ? (
-              <>
-                <Link
-                  href={portal.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center rounded-lg bg-[#052659] px-4 py-2.5 text-xs font-semibold text-white"
-                >
-                  {portal.label}
-                </Link>
+        <div className="border-t border-[#021024]/10 bg-white px-4 py-4 md:hidden space-y-1.5 text-sm font-medium text-[#021024] shadow-lg">
+          {user ? (
+            <>
+              <div className="px-3 py-2 mb-2 rounded-xl bg-[#F2F5F9] flex items-center justify-between">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#021024] truncate">{user.fullName}</div>
+                  <div className="text-[11px] text-[#5483B3] uppercase">{user.role.replace("_", " ")}</div>
+                </div>
                 <button
                   onClick={handleLogout}
-                  className="rounded-lg border border-[#021024]/15 px-4 py-2.5 text-xs font-semibold text-[#021024]"
+                  className="rounded-lg bg-white border border-[#021024]/15 px-3 py-1.5 text-xs font-semibold text-[#021024]"
                 >
                   Sign Out
                 </button>
-              </>
-            ) : (
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className="w-full text-center rounded-lg bg-[#021024] px-4 py-2.5 text-xs font-semibold text-white"
-              >
-                Sign In / Join
+              </div>
+
+              {(user.role === "super_admin" || user.role === "event_admin") && (
+                <>
+                  <Link href="/admin" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9] font-semibold">
+                    Admin Dashboard
+                  </Link>
+                  <Link href="/finance" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                    Finance Portal
+                  </Link>
+                  <Link href="/gate" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                    Gate Check-In
+                  </Link>
+                  <Link href="/community" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                    Community Hub
+                  </Link>
+                </>
+              )}
+              {user.role === "agent" && (
+                <Link href="/agent" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 bg-[#F2F5F9] font-semibold">
+                  Agent Workspace
+                </Link>
+              )}
+              {user.role === "finance_officer" && (
+                <Link href="/finance" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 bg-[#F2F5F9] font-semibold">
+                  Finance Reconciliation
+                </Link>
+              )}
+              {user.role === "gate_officer" && (
+                <Link href="/gate" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 bg-[#F2F5F9] font-semibold">
+                  Gate Check-In Scanner
+                </Link>
+              )}
+              {user.role === "attendee" && (
+                <Link href="/community" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 bg-[#F2F5F9] font-semibold">
+                  Ministry Hub
+                </Link>
+              )}
+
+              <Link href="/library" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                Ministry Library (Songs, Videos, Books)
               </Link>
-            )}
-          </div>
+              <Link href="/blog" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                JPM Blog & Testimonials
+              </Link>
+              <Link href="/tickets" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                Find / Verify Ticket
+              </Link>
+              <Link href="/" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 text-[#5483B3] hover:bg-[#F2F5F9]">
+                Public Website
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/#concert" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                Concert 2026
+              </Link>
+              <Link href="/#gallery" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                Gallery
+              </Link>
+              <Link href="/library" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                Ministry Library
+              </Link>
+              <Link href="/blog" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                JPM Blog
+              </Link>
+              <Link href="/#bookings" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                Bookings
+              </Link>
+              <Link href="/tickets" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 font-semibold text-[#052659] hover:bg-[#F2F5F9]">
+                Find My Ticket
+              </Link>
+              <div className="pt-3 border-t border-[#021024]/10">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="block w-full text-center rounded-xl bg-[#021024] px-4 py-3 text-xs font-semibold text-white"
+                >
+                  Sign In / Create Account
+                </Link>
+              </div>
+            </>
+          )}
         </div>
       )}
     </header>

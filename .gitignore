@@ -7,3 +7,5 @@ out/
 .pgsocket/
 *.log
 coverage/
+.vercel
+.env*
