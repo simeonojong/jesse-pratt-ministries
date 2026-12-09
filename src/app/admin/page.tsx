@@ -18,6 +18,7 @@ import { AdminMusicManager } from "@/components/AdminMusicManager";
 import { TicketClaimsReviewPanel } from "@/components/TicketClaimsReviewPanel";
 import { ShareableLinksPanel } from "@/components/ShareableLinksPanel";
 import { AdminUserAccountModal } from "@/components/AdminUserAccountModal";
+import { AdminApiCredentialsPanel } from "@/components/AdminApiCredentialsPanel";
 import { formatMoney } from "@/lib/format";
 
 interface AdminData {
@@ -371,7 +372,7 @@ export default function AdminDashboardPage() {
           { id: "music", label: "Music Links" },
           { id: "users", label: "Users & RBAC" },
           { id: "crm", label: `CRM (${data.contacts.length})` },
-          { id: "messages", label: `WhatsApp & Email (${data.messageLogs.length})` },
+          { id: "messages", label: `APIs, WhatsApp, SMS & Email (${data.messageLogs.length})` },
           { id: "cms", label: "Website & Audit" },
         ].map((t) => (
           <button
@@ -959,6 +960,12 @@ export default function AdminDashboardPage() {
       {/* TAB: MESSAGES OUTBOX & AUTOMATION */}
       {tab === "messages" && (
         <div className="space-y-6">
+          <AdminApiCredentialsPanel
+            onNotify={(msg) => {
+              setNotice(msg);
+              load(data.activeEvent?.id);
+            }}
+          />
           <AdminCommunityAndMessaging
             mode="automation"
             activeEventId={data.activeEvent?.id}

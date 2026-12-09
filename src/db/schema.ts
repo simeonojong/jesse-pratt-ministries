@@ -105,6 +105,7 @@ export const supporterCategoryEnum = pgEnum("supporter_category", [
 
 export const messageChannelEnum = pgEnum("message_channel", [
   "whatsapp",
+  "sms",
   "email",
 ]);
 

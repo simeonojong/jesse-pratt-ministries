@@ -12,7 +12,99 @@ export type MessageTrigger =
   | "post_event"
   | "announcement";
 
-export type MessageChannel = "whatsapp" | "email";
+export type MessageChannel = "whatsapp" | "sms" | "email";
+
+export interface MessagingProviderSettings {
+  whatsappProvider: "outbox" | "wasenderapi" | "meta_whatsapp";
+  wasenderApiKey?: string;
+  metaWhatsappToken?: string;
+  metaWhatsappPhoneNumberId?: string;
+
+  smsProvider: "outbox" | "twilio" | "termii" | "africastalking" | "custom_webhook";
+  twilioAccountSid?: string;
+  twilioAuthToken?: string;
+  twilioFromNumber?: string;
+  termiiApiKey?: string;
+  termiiSenderId?: string;
+  africasTalkingUsername?: string;
+  africasTalkingApiKey?: string;
+  africasTalkingFrom?: string;
+  smsWebhookUrl?: string;
+  smsWebhookBearer?: string;
+
+  emailProvider: "outbox" | "resend" | "custom_webhook";
+  resendApiKey?: string;
+  emailFrom?: string;
+  emailWebhookUrl?: string;
+  emailWebhookBearer?: string;
+}
+
+export async function getMessagingProviderSettings(): Promise<MessagingProviderSettings> {
+  let stored: Partial<MessagingProviderSettings> = {};
+  try {
+    const [row] = await db
+      .select({ metadata: siteContent.metadata })
+      .from(siteContent)
+      .where(eq(siteContent.sectionKey, "messaging_providers"))
+      .limit(1);
+    if (row?.metadata && typeof row.metadata === "object") {
+      stored = row.metadata as Partial<MessagingProviderSettings>;
+    }
+  } catch {
+    // fallback to env vars
+  }
+
+  const wasenderApiKey = stored.wasenderApiKey || process.env.WASENDER_API_KEY || "";
+  const metaWhatsappToken = stored.metaWhatsappToken || process.env.META_WHATSAPP_TOKEN || "";
+  const metaWhatsappPhoneNumberId =
+    stored.metaWhatsappPhoneNumberId || process.env.META_WHATSAPP_PHONE_NUMBER_ID || "";
+
+  const resendApiKey = stored.resendApiKey || process.env.RESEND_API_KEY || "";
+  const emailFrom =
+    stored.emailFrom ||
+    process.env.EMAIL_FROM ||
+    "Jesse Pratt Ministries <tickets@jesseprattministries.com>";
+
+  const whatsappProvider =
+    stored.whatsappProvider ||
+    (process.env.WHATSAPP_PROVIDER as MessagingProviderSettings["whatsappProvider"]) ||
+    (wasenderApiKey ? "wasenderapi" : "outbox");
+
+  const smsProvider =
+    stored.smsProvider ||
+    (process.env.SMS_PROVIDER as MessagingProviderSettings["smsProvider"]) ||
+    "outbox";
+
+  const emailProvider =
+    stored.emailProvider ||
+    (process.env.EMAIL_PROVIDER as MessagingProviderSettings["emailProvider"]) ||
+    (resendApiKey ? "resend" : "outbox");
+
+  return {
+    whatsappProvider,
+    wasenderApiKey,
+    metaWhatsappToken,
+    metaWhatsappPhoneNumberId,
+    smsProvider,
+    twilioAccountSid: stored.twilioAccountSid || process.env.TWILIO_ACCOUNT_SID || "",
+    twilioAuthToken: stored.twilioAuthToken || process.env.TWILIO_AUTH_TOKEN || "",
+    twilioFromNumber: stored.twilioFromNumber || process.env.TWILIO_FROM_NUMBER || "",
+    termiiApiKey: stored.termiiApiKey || process.env.TERMII_API_KEY || "",
+    termiiSenderId: stored.termiiSenderId || process.env.TERMII_SENDER_ID || "JessePratt",
+    africasTalkingUsername:
+      stored.africasTalkingUsername || process.env.AFRICASTALKING_USERNAME || "",
+    africasTalkingApiKey:
+      stored.africasTalkingApiKey || process.env.AFRICASTALKING_API_KEY || "",
+    africasTalkingFrom: stored.africasTalkingFrom || process.env.AFRICASTALKING_FROM || "",
+    smsWebhookUrl: stored.smsWebhookUrl || process.env.SMS_WEBHOOK_URL || "",
+    smsWebhookBearer: stored.smsWebhookBearer || process.env.SMS_WEBHOOK_BEARER || "",
+    emailProvider,
+    resendApiKey,
+    emailFrom,
+    emailWebhookUrl: stored.emailWebhookUrl || process.env.EMAIL_WEBHOOK_URL || "",
+    emailWebhookBearer: stored.emailWebhookBearer || process.env.EMAIL_WEBHOOK_BEARER || "",
+  };
+}
 
 const DEFAULT_TEMPLATES: Record<
   MessageTrigger,
@@ -158,24 +250,24 @@ async function resolveTemplate(
   return DEFAULT_TEMPLATES[trigger];
 }
 
-async function deliverViaProvider(
+export async function deliverViaProvider(
   channel: MessageChannel,
   recipient: string,
   subject: string,
   body: string
 ): Promise<{ provider: string; ok: boolean; error?: string }> {
-  if (channel === "whatsapp") {
-    const provider =
-      process.env.WHATSAPP_PROVIDER ||
-      (process.env.WASENDER_API_KEY ? "wasenderapi" : "outbox");
+  const settings = await getMessagingProviderSettings();
 
-    if (provider === "wasenderapi" && process.env.WASENDER_API_KEY) {
+  if (channel === "whatsapp") {
+    const provider = settings.whatsappProvider;
+
+    if (provider === "wasenderapi" && settings.wasenderApiKey) {
       try {
         const cleanTo = recipient.replace(/\D/g, "");
         const res = await fetch("https://www.wasenderapi.com/api/send-message", {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${process.env.WASENDER_API_KEY}`,
+            Authorization: `Bearer ${settings.wasenderApiKey}`,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
@@ -193,14 +285,18 @@ async function deliverViaProvider(
       }
     }
 
-    if (provider === "meta_whatsapp" && process.env.META_WHATSAPP_TOKEN && process.env.META_WHATSAPP_PHONE_NUMBER_ID) {
+    if (
+      provider === "meta_whatsapp" &&
+      settings.metaWhatsappToken &&
+      settings.metaWhatsappPhoneNumberId
+    ) {
       try {
         const res = await fetch(
-          `https://graph.facebook.com/v20.0/${process.env.META_WHATSAPP_PHONE_NUMBER_ID}/messages`,
+          `https://graph.facebook.com/v20.0/${settings.metaWhatsappPhoneNumberId}/messages`,
           {
             method: "POST",
             headers: {
-              Authorization: `Bearer ${process.env.META_WHATSAPP_TOKEN}`,
+              Authorization: `Bearer ${settings.metaWhatsappToken}`,
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
@@ -223,18 +319,145 @@ async function deliverViaProvider(
     return { provider: "outbox", ok: true };
   }
 
+  if (channel === "sms") {
+    const provider = settings.smsProvider;
+
+    if (
+      provider === "twilio" &&
+      settings.twilioAccountSid &&
+      settings.twilioAuthToken &&
+      settings.twilioFromNumber
+    ) {
+      try {
+        const auth = Buffer.from(
+          `${settings.twilioAccountSid}:${settings.twilioAuthToken}`
+        ).toString("base64");
+        const form = new URLSearchParams({
+          To: recipient,
+          From: settings.twilioFromNumber,
+          Body: body,
+        });
+        const res = await fetch(
+          `https://api.twilio.com/2010-04-01/Accounts/${settings.twilioAccountSid}/Messages.json`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Basic ${auth}`,
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: form.toString(),
+          }
+        );
+        if (!res.ok) {
+          const text = await res.text();
+          return { provider: "twilio", ok: false, error: `Twilio ${res.status}: ${text}` };
+        }
+        return { provider: "twilio", ok: true };
+      } catch (err) {
+        return { provider: "twilio", ok: false, error: String(err) };
+      }
+    }
+
+    if (provider === "termii" && settings.termiiApiKey) {
+      try {
+        const res = await fetch("https://api.ng.termii.com/api/sms/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: recipient.replace(/\D/g, ""),
+            from: settings.termiiSenderId || "JessePratt",
+            sms: body,
+            type: "plain",
+            channel: "generic",
+            api_key: settings.termiiApiKey,
+          }),
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          return { provider: "termii", ok: false, error: `Termii ${res.status}: ${text}` };
+        }
+        return { provider: "termii", ok: true };
+      } catch (err) {
+        return { provider: "termii", ok: false, error: String(err) };
+      }
+    }
+
+    if (
+      provider === "africastalking" &&
+      settings.africasTalkingUsername &&
+      settings.africasTalkingApiKey
+    ) {
+      try {
+        const form = new URLSearchParams({
+          username: settings.africasTalkingUsername,
+          to: recipient,
+          message: body,
+          ...(settings.africasTalkingFrom ? { from: settings.africasTalkingFrom } : {}),
+        });
+        const res = await fetch("https://api.africastalking.com/version1/messaging", {
+          method: "POST",
+          headers: {
+            apiKey: settings.africasTalkingApiKey,
+            Accept: "application/json",
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: form.toString(),
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          return {
+            provider: "africastalking",
+            ok: false,
+            error: `Africa's Talking ${res.status}: ${text}`,
+          };
+        }
+        return { provider: "africastalking", ok: true };
+      } catch (err) {
+        return { provider: "africastalking", ok: false, error: String(err) };
+      }
+    }
+
+    if (provider === "custom_webhook" && settings.smsWebhookUrl) {
+      try {
+        const res = await fetch(settings.smsWebhookUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(settings.smsWebhookBearer
+              ? { Authorization: `Bearer ${settings.smsWebhookBearer}` }
+              : {}),
+          },
+          body: JSON.stringify({ to: recipient, text: body, channel: "sms" }),
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          return {
+            provider: "custom_webhook",
+            ok: false,
+            error: `SMS Webhook ${res.status}: ${text}`,
+          };
+        }
+        return { provider: "custom_webhook", ok: true };
+      } catch (err) {
+        return { provider: "custom_webhook", ok: false, error: String(err) };
+      }
+    }
+
+    return { provider: "outbox", ok: true };
+  }
+
   // Email
-  const provider = process.env.EMAIL_PROVIDER || "outbox";
-  if (provider === "resend" && process.env.RESEND_API_KEY) {
+  const provider = settings.emailProvider;
+  if (provider === "resend" && settings.resendApiKey) {
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          Authorization: `Bearer ${settings.resendApiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: process.env.EMAIL_FROM || "Jesse Pratt Ministry <tickets@jessepratt.org>",
+          from: settings.emailFrom || "Jesse Pratt Ministries <tickets@jesseprattministries.com>",
           to: [recipient],
           subject,
           text: body,
@@ -249,6 +472,39 @@ async function deliverViaProvider(
       return { provider, ok: false, error: String(err) };
     }
   }
+
+  if (provider === "custom_webhook" && settings.emailWebhookUrl) {
+    try {
+      const res = await fetch(settings.emailWebhookUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(settings.emailWebhookBearer
+            ? { Authorization: `Bearer ${settings.emailWebhookBearer}` }
+            : {}),
+        },
+        body: JSON.stringify({
+          to: recipient,
+          from: settings.emailFrom,
+          subject,
+          text: body,
+          channel: "email",
+        }),
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        return {
+          provider: "custom_webhook",
+          ok: false,
+          error: `Email Webhook ${res.status}: ${text}`,
+        };
+      }
+      return { provider: "custom_webhook", ok: true };
+    } catch (err) {
+      return { provider: "custom_webhook", ok: false, error: String(err) };
+    }
+  }
+
   return { provider: "outbox", ok: true };
 }
 
@@ -263,11 +519,13 @@ export async function sendNotificationSafe(params: {
   ticketId?: string | null;
   trigger: MessageTrigger;
   whatsapp?: string | null;
+  sms?: string | null;
   email?: string | null;
   variables: Record<string, string>;
 }): Promise<void> {
   // Respect live admin automation toggles from siteContent ('messaging_automation')
   let whatsappEnabled = true;
+  let smsEnabled = true;
   let emailEnabled = true;
   try {
     const [cfgRow] = await db
@@ -277,6 +535,7 @@ export async function sendNotificationSafe(params: {
       .limit(1);
     const cfg = (cfgRow?.metadata ?? {}) as Record<string, boolean>;
     if (cfg.whatsappEnabled === false) whatsappEnabled = false;
+    if (cfg.smsEnabled === false) smsEnabled = false;
     if (cfg.emailEnabled === false) emailEnabled = false;
     if (params.trigger === "ticket_registration" && cfg.autoOnRegistration === false) return;
     if (params.trigger === "payment_approved" && cfg.autoOnPaymentApproved === false) return;
@@ -285,9 +544,13 @@ export async function sendNotificationSafe(params: {
     // Fallback to enabled if config cannot be read
   }
 
+  const providerSettings = await getMessagingProviderSettings();
   const targets: Array<{ channel: MessageChannel; recipient: string }> = [];
   if (params.whatsapp && whatsappEnabled) {
     targets.push({ channel: "whatsapp", recipient: params.whatsapp });
+  }
+  if ((params.sms || params.whatsapp) && smsEnabled && providerSettings.smsProvider !== "outbox") {
+    targets.push({ channel: "sms", recipient: (params.sms || params.whatsapp)! });
   }
   if (params.email && emailEnabled) {
     targets.push({ channel: "email", recipient: params.email });
