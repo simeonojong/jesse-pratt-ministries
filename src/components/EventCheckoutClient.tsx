@@ -54,6 +54,9 @@ export function EventCheckoutClient({
   const [confirmation, setConfirmation] = useState<{
     orderCode: string;
     totalAmountCents: number;
+    paymentMethod: "orange_money" | "mtn_momo" | "bank_transfer";
+    ussdCode: string;
+    ussdHref: string;
     tickets: Array<{ ticketNumber: string; secureToken: string; attendeeName: string }>;
   } | null>(null);
 
@@ -99,11 +102,19 @@ export function EventCheckoutClient({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not complete checkout");
+      const orderUssdCode = buildTicketUssdCode(data.order.totalAmountCents);
+      const orderUssdHref = buildTicketUssdHref(data.order.totalAmountCents);
       setConfirmation({
         orderCode: data.order.orderCode,
         totalAmountCents: data.order.totalAmountCents,
+        paymentMethod,
+        ussdCode: orderUssdCode,
+        ussdHref: orderUssdHref,
         tickets: data.tickets,
       });
+      if (paymentMethod === "mtn_momo" && typeof window !== "undefined") {
+        window.location.href = orderUssdHref;
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout failed");
     } finally {
@@ -128,6 +139,29 @@ export function EventCheckoutClient({
             </p>
           </div>
         </div>
+
+        {confirmation.paymentMethod === "mtn_momo" && (
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl bg-[#052659] px-5 py-4 text-white">
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C1E8FF]">
+                Complete MoMo Payment on Your Phone
+              </div>
+              <div className="mt-1 font-mono text-base sm:text-lg font-bold tracking-wide text-white">
+                {confirmation.ussdCode}
+              </div>
+              <p className="mt-0.5 text-xs text-[#C1E8FF]/80">
+                Tap below if your phone dialer did not open automatically, then press Call and enter your MoMo PIN.
+              </p>
+            </div>
+            <a
+              href={confirmation.ussdHref}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#C1E8FF] px-5 py-2.5 text-xs font-bold text-[#021024] hover:bg-white transition"
+            >
+              <PhoneCall className="h-3.5 w-3.5" />
+              Dial {confirmation.ussdCode}
+            </a>
+          </div>
+        )}
 
         <div className="space-y-2">
           {confirmation.tickets.map((t) => (
@@ -409,10 +443,16 @@ export function EventCheckoutClient({
         disabled={submitting}
         className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#052659] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#021024] disabled:opacity-50 transition"
       >
-        <ShieldCheck className="h-4 w-4" />
+        {paymentMethod === "mtn_momo" ? (
+          <PhoneCall className="h-4 w-4" />
+        ) : (
+          <ShieldCheck className="h-4 w-4" />
+        )}
         {submitting
           ? "Submitting Order..."
-          : `Submit Order (${formatMoney(totalCents)})`}
+          : paymentMethod === "mtn_momo"
+            ? `Submit Order & Dial ${ussdCode} (${formatMoney(totalCents)})`
+            : `Submit Order (${formatMoney(totalCents)})`}
       </button>
     </form>
   );
