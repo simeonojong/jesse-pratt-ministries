@@ -20,7 +20,7 @@ import {
   generateTicketNumber,
   getAppBaseUrl,
 } from "@/lib/format";
-import { sendNotificationSafe } from "@/lib/messaging";
+import { getThankYouCardUrl, sendNotificationSafe } from "@/lib/messaging";
 import { handleApiError } from "@/lib/http";
 
 const reviewSchema = z.object({
@@ -301,10 +301,11 @@ export async function POST(
         trigger: "announcement",
         whatsapp: outcome.claim.whatsapp,
         email: outcome.claim.email,
+        customSubject: `Action Needed: Please Re-Upload Your Ticket Photo — ${outcome.event.name}`,
+        customBody: `Hello ${outcome.claim.fullName},\n\nWe reviewed your physical ticket submission for ${outcome.event.name}, but we could not verify it yet.\n\nReason: ${outcome.claim.reviewNotes || "The ticket photo or serial details were unclear."}\n\nPlease take a clear photo of your physical ticket and re-submit here:\n${baseUrl}/claim-ticket\n\nNeed help? Contact our ministry desk at +231-777-429-913.\n— Jesse Pratt Ministries`,
         variables: {
           "Customer Name": outcome.claim.fullName,
           "Event Name": outcome.event.name,
-          "Custom Message": `We could not verify your physical ticket submission for ${outcome.event.name}. Reason: ${outcome.claim.reviewNotes || "Photo or ticket details were unclear"}. Please re-submit a clear photo at ${baseUrl}/claim-ticket or contact our desk on +231-777-429-913.`,
         },
       });
 
@@ -314,12 +315,12 @@ export async function POST(
       });
     }
 
-    // Approved: send BOTH WhatsApp & Email with login details + official QR pass link
+    // Approved: send Thank You card image + Official QR pass + Login Details to BOTH WhatsApp & Email
     const ticketLink = `${baseUrl}/ticket/${outcome.ticket.secureToken}`;
     const loginLink = `${baseUrl}/login`;
     const loginDetailsText = outcome.tempPassword
-      ? `Your JPM Supporter Account is now ready!\nLogin URL: ${loginLink}\nEmail: ${outcome.email}\nTemporary Password: ${outcome.tempPassword}`
-      : `Your JPM Supporter Account (${outcome.email}) is linked to this ticket.\nSign in anytime at: ${loginLink}`;
+      ? `YOUR JPM ACCOUNT LOGIN DETAILS:\n• Website Login: ${loginLink}\n• Email: ${outcome.email}\n• Temporary Password: ${outcome.tempPassword}\n(You can change your password anytime from My Profile after signing in.)`
+      : `YOUR JPM ACCOUNT:\n• Sign in with your existing account (${outcome.email}) at: ${loginLink}`;
 
     await sendNotificationSafe({
       eventId: outcome.event.id,
@@ -328,12 +329,14 @@ export async function POST(
       trigger: "announcement",
       whatsapp: outcome.claim.whatsapp,
       email: outcome.email,
+      imageUrl: getThankYouCardUrl(),
+      customSubject: `Ticket Approved + Your Login Details — ${outcome.event.name}`,
+      customBody: `Hello ${outcome.claim.fullName},\n\nThank you for securing your seat! Your physical ${outcome.category.name} ticket for ${outcome.event.name} has been verified and approved.\n\nYOUR DIGITAL TICKET:\n• Ticket #: ${outcome.ticket.ticketNumber}\n• Category: ${outcome.category.name}\n• Digital QR Pass: ${ticketLink}\n\n${loginDetailsText}\n\nWe cannot wait to worship with you!\n— Jesse Pratt Ministries`,
       variables: {
         "Customer Name": outcome.claim.fullName,
         "Event Name": outcome.event.name,
         "Ticket Category": outcome.category.name,
         "Secure Ticket Link": ticketLink,
-        "Custom Message": `Congratulations! Your physical ${outcome.category.name} ticket for ${outcome.event.name} has been verified and approved.\n\nTicket #: ${outcome.ticket.ticketNumber}\nDigital QR Pass: ${ticketLink}\n\n${loginDetailsText}\n\nWe look forward to worshiping with you!`,
       },
     });
 

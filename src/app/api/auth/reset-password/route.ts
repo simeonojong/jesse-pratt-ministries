@@ -115,10 +115,11 @@ export async function POST(req: NextRequest) {
       trigger: "announcement",
       whatsapp: user.phone,
       email: user.email,
+      imageUrl: null,
+      customSubject: "Password Successfully Updated — Jesse Pratt Ministries",
+      customBody: `Hello ${user.fullName},\n\nYour Jesse Pratt Ministries account password has been successfully updated.\n\nIf you did not make this change, please contact our ministry desk immediately at +231-777-429-913.\n— Jesse Pratt Ministries Security`,
       variables: {
         "Customer Name": user.fullName,
-        "Custom Message":
-          "Your Jesse Pratt Ministries account password has been successfully updated. If you did not make this change, please contact our ministry desk immediately.",
       },
     });
 

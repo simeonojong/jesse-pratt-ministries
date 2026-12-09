@@ -170,10 +170,11 @@ export async function POST(req: NextRequest) {
       trigger: "announcement",
       whatsapp: normalizedWhatsapp,
       email,
+      customSubject: `Physical Ticket Received for Verification — ${targetEvent.name}`,
+      customBody: `Hello ${body.fullName.trim()},\n\nWe have received your physical ticket registration photo for ${targetEvent.name}.\n\nWhat happens next:\n1. Our ticket agents are verifying your uploaded physical ticket.\n2. As soon as it is approved, we will immediately send your official Digital QR Pass and your personal JPM account login details right here on WhatsApp and by Email.\n\nThank you for your patience and support!\n— Jesse Pratt Ministries`,
       variables: {
         "Customer Name": body.fullName.trim(),
         "Event Name": targetEvent.name,
-        "Custom Message": `We have received your physical ticket registration for ${targetEvent.name}. Our agents and ministry team are verifying your ticket photo now. Once approved, you will immediately receive your official QR digital pass and personal account login details here on WhatsApp and by email.`,
       },
     });
 

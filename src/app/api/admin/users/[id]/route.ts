@@ -24,7 +24,7 @@ import {
 import { hashPassword, requireAuth } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
 import { getAppBaseUrl } from "@/lib/format";
-import { sendNotificationSafe } from "@/lib/messaging";
+import { getThankYouCardUrl, sendNotificationSafe } from "@/lib/messaging";
 import { handleApiError } from "@/lib/http";
 
 const adminPatchUserSchema = z.object({
@@ -190,9 +190,11 @@ export async function PATCH(
         trigger: "announcement",
         whatsapp: updated.phone,
         email: updated.email,
+        imageUrl: getThankYouCardUrl(),
+        customSubject: "Your New Login Details — Jesse Pratt Ministries",
+        customBody: `Hello ${updated.fullName},\n\nThank you for being part of Jesse Pratt Ministries! An administrator has updated your account access for you.\n\nYOUR NEW LOGIN DETAILS:\n• Login URL: ${baseUrl}/login\n• Email: ${updated.email}\n• New Password: ${resetPasswordPlain}\n\nAfter signing in, you can personalize your password anytime from My Profile (${baseUrl}/profile).\n\nGod bless you,\n— Jesse Pratt Ministries`,
         variables: {
           "Customer Name": updated.fullName,
-          "Custom Message": `Your Jesse Pratt Ministries account password has been reset by an administrator.\n\nLogin URL: ${baseUrl}/login\nEmail: ${updated.email}\nNew Password: ${resetPasswordPlain}\n\nAfter signing in, you can change your password anytime from your Profile page.`,
         },
       });
     }

@@ -92,9 +92,11 @@ export async function POST(req: NextRequest) {
       trigger: "announcement",
       whatsapp: useWhatsapp ? user.phone : null,
       email: useWhatsapp ? null : user.email,
+      imageUrl: null,
+      customSubject: "Your 6-Digit Password Recovery Code — Jesse Pratt Ministries",
+      customBody: `Hello ${user.fullName},\n\nYour Jesse Pratt Ministries password recovery code is:\n\n${code}\n\nEnter this 6-digit code on the login page to choose a new password. This code expires in 15 minutes.\n\nIf you did not request a password reset, you can safely ignore this message.\n— Jesse Pratt Ministries Security`,
       variables: {
         "Customer Name": user.fullName,
-        "Custom Message": `Your Jesse Pratt Ministries password recovery code is: ${code}\n\nEnter this 6-digit code on the login page to set a new password. This code expires in 15 minutes. If you did not request this, you can safely ignore it.`,
       },
     });
 

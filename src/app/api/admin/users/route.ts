@@ -4,6 +4,8 @@ import { db } from "@/db";
 import { eventOfficers, users } from "@/db/schema";
 import { hashPassword, requireAuth } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
+import { getAppBaseUrl } from "@/lib/format";
+import { getThankYouCardUrl, sendNotificationSafe } from "@/lib/messaging";
 import { handleApiError } from "@/lib/http";
 
 const createUserSchema = z.object({
@@ -65,6 +67,21 @@ export async function POST(req: NextRequest) {
       entityId: created.id,
       eventId: body.eventId ?? null,
       afterState: { email: created.email, role: created.role, fullName: created.fullName },
+    });
+
+    const baseUrl = getAppBaseUrl();
+    const roleLabel = created.role.replace("_", " ").toUpperCase();
+    await sendNotificationSafe({
+      eventId: body.eventId ?? null,
+      trigger: "announcement",
+      whatsapp: created.phone,
+      email: created.email,
+      imageUrl: getThankYouCardUrl(),
+      customSubject: `Welcome to Jesse Pratt Ministries — Your ${roleLabel} Login Details`,
+      customBody: `Hello ${created.fullName},\n\nThank you for joining the Jesse Pratt Ministries team! Your ${roleLabel} account is ready.\n\nYOUR LOGIN DETAILS:\n• Portal Login: ${baseUrl}/login\n• Email: ${created.email}\n• Password: ${body.password}\n\nAfter signing in, you can upload your profile photo and change your password anytime from My Profile (${baseUrl}/profile).\n\nGod bless you,\n— Jesse Pratt Ministries`,
+      variables: {
+        "Customer Name": created.fullName,
+      },
     });
 
     return NextResponse.json({ user: created }, { status: 201 });

@@ -9,9 +9,9 @@ import {
   SESSION_COOKIE_NAME,
 } from "@/lib/auth";
 import { upsertContact } from "@/lib/contacts";
-import { normalizePhone } from "@/lib/format";
+import { getAppBaseUrl, normalizePhone } from "@/lib/format";
 import { writeAuditLog } from "@/lib/audit";
-import { sendNotificationSafe } from "@/lib/messaging";
+import { getThankYouCardUrl, sendNotificationSafe } from "@/lib/messaging";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/lib/http";
 
@@ -93,15 +93,17 @@ export async function POST(req: NextRequest) {
       ipAddress: ip,
     });
 
+    const baseUrl = getAppBaseUrl();
     await sendNotificationSafe({
       contactId: contact.id,
       trigger: "announcement",
       whatsapp: normalizedPhone,
       email: created.email,
+      imageUrl: getThankYouCardUrl(),
+      customSubject: "Thank You for Joining Jesse Pratt Ministries!",
+      customBody: `Hello ${created.fullName},\n\nThank you for joining the Jesse Pratt Ministries family! We are honored to welcome you into our community of worship, fellowship, and live ministry.\n\nYour Account Details:\n• Login URL: ${baseUrl}/login\n• Email: ${created.email}\n\nInside your Ministry Hub (${baseUrl}/community), you can follow official flyers & updates, stream Jesse Pratt's music, join live fellowship group chats & audio calls, support ministry projects, and access your Concert 2026 tickets anytime.\n\nGod bless you,\n— Jesse Pratt Ministries`,
       variables: {
         "Customer Name": created.fullName,
-        "Custom Message":
-          "Welcome to the Jesse Pratt Ministries family! Your personal supporter account is active — you can now follow ministry updates, support projects, chat with the community, and access your concert tickets anytime.",
       },
     });
 

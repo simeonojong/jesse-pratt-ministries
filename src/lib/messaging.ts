@@ -1,6 +1,76 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { messageLogs, messageTemplates, siteContent } from "@/db/schema";
+import { getAppBaseUrl } from "@/lib/format";
+
+export function getThankYouCardUrl(): string {
+  return `${getAppBaseUrl()}/images/jesse/jpm-thank-you-card.jpg`;
+}
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function linkifyHtml(escapedText: string): string {
+  return escapedText.replace(
+    /(https?:\/\/[^\s<]+)/g,
+    '<a href="$1" style="color:#052659;font-weight:700;text-decoration:underline;">$1</a>'
+  );
+}
+
+export function buildBrandedEmailHtml(params: {
+  subject: string;
+  body: string;
+  imageUrl?: string | null;
+}): string {
+  const formattedBody = linkifyHtml(escapeHtml(params.body)).replace(/\n/g, "<br/>");
+  const imgBlock = params.imageUrl
+    ? `<div style="margin:0 0 24px 0;text-align:center;">
+         <img src="${escapeHtml(params.imageUrl)}" alt="Thank You from Jesse Pratt Ministries" style="max-width:100%;width:480px;height:auto;border-radius:16px;display:block;margin:0 auto;border:1px solid #d7e4f2;" />
+       </div>`
+    : "";
+
+  return `<!DOCTYPE html>
+<html>
+  <body style="margin:0;padding:0;background-color:#F2F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#021024;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F2F5F9;padding:28px 14px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background-color:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #d7e4f2;">
+            <tr>
+              <td style="background-color:#021024;padding:22px 28px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">jessepratt</div>
+                <div style="font-size:10px;font-weight:700;letter-spacing:0.28em;color:#C1E8FF;margin-top:3px;">MINISTRIES</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px 26px;">
+                ${imgBlock}
+                <div style="font-size:15px;line-height:1.7;color:#021024;">
+                  ${formattedBody}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color:#F2F5F9;padding:18px 26px;text-align:center;border-top:1px solid #e2ebf5;">
+                <div style="font-size:12px;font-weight:700;color:#052659;">Jesse Pratt Ministries · Monrovia, Liberia</div>
+                <div style="font-size:11px;color:#5483B3;margin-top:4px;">
+                  <a href="https://www.jesseprattministries.com" style="color:#5483B3;text-decoration:none;">www.jesseprattministries.com</a>
+                  &nbsp;·&nbsp; +231-777-429-913
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
 
 export type MessageTrigger =
   | "ticket_registration"
@@ -254,9 +324,11 @@ export async function deliverViaProvider(
   channel: MessageChannel,
   recipient: string,
   subject: string,
-  body: string
+  body: string,
+  options?: { imageUrl?: string | null }
 ): Promise<{ provider: string; ok: boolean; error?: string }> {
   const settings = await getMessagingProviderSettings();
+  const imageUrl = options?.imageUrl || null;
 
   if (channel === "whatsapp") {
     const provider = settings.whatsappProvider;
@@ -264,16 +336,20 @@ export async function deliverViaProvider(
     if (provider === "wasenderapi" && settings.wasenderApiKey) {
       try {
         const cleanTo = recipient.replace(/\D/g, "");
+        const payload: Record<string, string> = {
+          to: cleanTo,
+          text: body,
+        };
+        if (imageUrl) {
+          payload.imageUrl = imageUrl;
+        }
         const res = await fetch("https://www.wasenderapi.com/api/send-message", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${settings.wasenderApiKey}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            to: cleanTo,
-            text: body,
-          }),
+          body: JSON.stringify(payload),
         });
         if (!res.ok) {
           const text = await res.text();
@@ -291,6 +367,19 @@ export async function deliverViaProvider(
       settings.metaWhatsappPhoneNumberId
     ) {
       try {
+        const metaBody = imageUrl
+          ? {
+              messaging_product: "whatsapp",
+              to: recipient.replace(/^\+/, ""),
+              type: "image",
+              image: { link: imageUrl, caption: body },
+            }
+          : {
+              messaging_product: "whatsapp",
+              to: recipient.replace(/^\+/, ""),
+              type: "text",
+              text: { body },
+            };
         const res = await fetch(
           `https://graph.facebook.com/v20.0/${settings.metaWhatsappPhoneNumberId}/messages`,
           {
@@ -299,12 +388,7 @@ export async function deliverViaProvider(
               Authorization: `Bearer ${settings.metaWhatsappToken}`,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({
-              messaging_product: "whatsapp",
-              to: recipient.replace(/^\+/, ""),
-              type: "text",
-              text: { body },
-            }),
+            body: JSON.stringify(metaBody),
           }
         );
         if (!res.ok) {
@@ -461,6 +545,7 @@ export async function deliverViaProvider(
           to: [recipient],
           subject,
           text: body,
+          html: buildBrandedEmailHtml({ subject, body, imageUrl }),
         }),
       });
       if (!res.ok) {
@@ -522,6 +607,9 @@ export async function sendNotificationSafe(params: {
   sms?: string | null;
   email?: string | null;
   variables: Record<string, string>;
+  customSubject?: string;
+  customBody?: string;
+  imageUrl?: string | null;
 }): Promise<void> {
   // Respect live admin automation toggles from siteContent ('messaging_automation')
   let whatsappEnabled = true;
@@ -563,8 +651,24 @@ export async function sendNotificationSafe(params: {
         params.trigger,
         target.channel
       );
-      const subject = interpolateTemplate(tpl.subject, params.variables);
-      const body = interpolateTemplate(tpl.body, params.variables);
+      const subject = params.customSubject
+        ? interpolateTemplate(params.customSubject, params.variables)
+        : interpolateTemplate(tpl.subject, params.variables);
+      const body = params.customBody
+        ? interpolateTemplate(params.customBody, params.variables)
+        : interpolateTemplate(tpl.body, params.variables);
+
+      const defaultVisualTriggers: MessageTrigger[] = [
+        "ticket_registration",
+        "payment_approved",
+        "post_event",
+      ];
+      const resolvedImageUrl =
+        params.imageUrl !== undefined
+          ? params.imageUrl
+          : defaultVisualTriggers.includes(params.trigger)
+            ? getThankYouCardUrl()
+            : null;
 
       const [logRow] = await db
         .insert(messageLogs)
@@ -579,9 +683,10 @@ export async function sendNotificationSafe(params: {
           body,
           provider:
             target.channel === "whatsapp"
-              ? process.env.WHATSAPP_PROVIDER ||
-                (process.env.WASENDER_API_KEY ? "wasenderapi" : "outbox")
-              : process.env.EMAIL_PROVIDER || "outbox",
+              ? providerSettings.whatsappProvider
+              : target.channel === "sms"
+                ? providerSettings.smsProvider
+                : providerSettings.emailProvider,
           status: "queued",
           attempts: 1,
         })
@@ -591,7 +696,8 @@ export async function sendNotificationSafe(params: {
         target.channel,
         target.recipient,
         subject,
-        body
+        body,
+        { imageUrl: target.channel === "sms" ? null : resolvedImageUrl }
       );
 
       await db
