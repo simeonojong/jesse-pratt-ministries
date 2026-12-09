@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Send, Trash2, Plus, AtSign, Users, X } from "lucide-react";
+import { GroupAudioCallBar } from "./GroupAudioCallBar";
 
 interface Room {
   id: string;
@@ -238,6 +239,13 @@ export function CommunityChatPanel({
           </div>
         )}
       </div>
+
+      {/* Group Audio Call Bar */}
+      <GroupAudioCallBar
+        channel={activeRoom}
+        currentUserId={currentUser.id}
+        onToast={onToast}
+      />
 
       {/* Messages Feed */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#F2F5F9]/40">

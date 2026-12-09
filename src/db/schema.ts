@@ -785,3 +785,39 @@ export const ticketClaims = pgTable(
   ]
 );
 
+export const voiceParticipants = pgTable(
+  "voice_participants",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    roomSlug: text("room_slug").notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    isMuted: boolean("is_muted").notNull().default(false),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).defaultNow().notNull(),
+    lastPingAt: timestamp("last_ping_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("voice_participants_room_user_idx").on(t.roomSlug, t.userId),
+    index("voice_participants_room_ping_idx").on(t.roomSlug, t.lastPingAt),
+  ]
+);
+
+export const voiceSignals = pgTable(
+  "voice_signals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    roomSlug: text("room_slug").notNull(),
+    fromUserId: uuid("from_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    toUserId: uuid("to_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(), // "offer" | "answer" | "ice"
+    payload: jsonb("payload").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("voice_signals_target_idx").on(t.roomSlug, t.toUserId, t.createdAt)]
+);
+
