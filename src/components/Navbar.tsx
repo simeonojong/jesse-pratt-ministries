@@ -11,6 +11,7 @@ interface NavUser {
   id: string;
   fullName: string;
   email: string;
+  avatarUrl?: string | null;
   role: string;
 }
 
@@ -39,10 +40,14 @@ export function Navbar() {
     pathname.startsWith("/blog");
 
   useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => r.json())
-      .then((d) => setUser(d.user ?? null))
-      .catch(() => setUser(null));
+    const fetchMe = () =>
+      fetch("/api/auth/me")
+        .then((r) => r.json())
+        .then((d) => setUser(d.user ?? null))
+        .catch(() => setUser(null));
+    fetchMe();
+    window.addEventListener("jpm-profile-updated", fetchMe);
+    return () => window.removeEventListener("jpm-profile-updated", fetchMe);
   }, [pathname]);
 
   async function handleLogout() {
@@ -200,6 +205,22 @@ export function Navbar() {
             <>
               <NotificationCenter />
               <Link
+                href="/profile"
+                title="My Profile & Password"
+                className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-[#021024]/15 bg-[#F2F5F9] text-xs font-bold text-[#052659] hover:border-[#052659] transition"
+              >
+                {user.avatarUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.fullName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  user.fullName.charAt(0).toUpperCase()
+                )}
+              </Link>
+              <Link
                 href={portal.href}
                 className="rounded-lg bg-[#052659] px-4 py-2 text-xs font-semibold text-white hover:bg-[#021024] transition"
               >
@@ -289,6 +310,9 @@ export function Navbar() {
                 </Link>
               )}
 
+              <Link href="/profile" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 font-semibold text-[#052659] hover:bg-[#F2F5F9]">
+                My Profile, Photo & Password
+              </Link>
               <Link href="/library" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
                 Ministry Library (Songs, Videos, Books)
               </Link>
@@ -322,6 +346,9 @@ export function Navbar() {
               </Link>
               <Link href="/#gallery" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
                 Gallery
+              </Link>
+              <Link href="/profile" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 font-semibold text-[#052659] hover:bg-[#F2F5F9]">
+                My Profile, Photo & Password
               </Link>
               <Link href="/library" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
                 Ministry Library

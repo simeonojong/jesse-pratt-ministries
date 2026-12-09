@@ -5,14 +5,6 @@ import { useRouter } from "next/navigation";
 import { LogIn, UserPlus } from "lucide-react";
 import { JpmLogo } from "@/components/JpmLogo";
 
-const DEMO_ACCOUNTS = [
-  { role: "Fan / Supporter (Community Hub)", email: "fan@jessepratt.org", pass: "Fan123!" },
-  { role: "Super Admin (Jesse Pratt)", email: "jesse@jessepratt.org", pass: "Admin123!" },
-  { role: "Ticket-Selling Agent 1", email: "agent1@jessepratt.org", pass: "Agent123!" },
-  { role: "Finance Officer", email: "finance@jessepratt.org", pass: "Finance123!" },
-  { role: "Gate Check-In Officer", email: "gate1@jessepratt.org", pass: "Gate123!" },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "register">("signin");
@@ -191,30 +183,6 @@ export default function LoginPage() {
           </button>
         </form>
       </div>
-
-      {mode === "signin" && (
-        <div className="rounded-[24px] border border-[#7DA0CA]/20 bg-white p-5 shadow-sm space-y-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#5483B3]">
-            Quick Demo Accounts (Tap to Fill)
-          </div>
-          <div className="grid gap-1.5">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                onClick={() => {
-                  setEmail(acc.email);
-                  setPassword(acc.pass);
-                }}
-                className="flex items-center justify-between rounded-2xl bg-[#F2F5F9] px-3.5 py-2.5 text-left text-xs hover:bg-[#C1E8FF]/60"
-              >
-                <span className="font-semibold text-[#021024]">{acc.role}</span>
-                <span className="font-mono text-[11px] text-[#5483B3]">{acc.email}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

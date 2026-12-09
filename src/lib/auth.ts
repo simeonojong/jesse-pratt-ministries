@@ -18,6 +18,7 @@ export interface SessionUser {
   email: string;
   fullName: string;
   phone: string | null;
+  avatarUrl?: string | null;
   role: UserRole;
   isActive: boolean;
 }
@@ -83,6 +84,7 @@ export async function getSessionUserFromToken(
       email: users.email,
       fullName: users.fullName,
       phone: users.phone,
+      avatarUrl: users.avatarUrl,
       role: users.role,
       isActive: users.isActive,
     })

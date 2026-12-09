@@ -17,6 +17,7 @@ import { AdminCommunityAndMessaging } from "@/components/AdminCommunityAndMessag
 import { AdminMusicManager } from "@/components/AdminMusicManager";
 import { TicketClaimsReviewPanel } from "@/components/TicketClaimsReviewPanel";
 import { ShareableLinksPanel } from "@/components/ShareableLinksPanel";
+import { AdminUserAccountModal } from "@/components/AdminUserAccountModal";
 import { formatMoney } from "@/lib/format";
 
 interface AdminData {
@@ -142,6 +143,9 @@ export default function AdminDashboardPage() {
   const [userSearch, setUserSearch] = useState("");
   const [crmSearch, setCrmSearch] = useState("");
   const [msgSearch, setMsgSearch] = useState("");
+  const [inspectUserId, setInspectUserId] = useState<string | null>(null);
+  const [resetConfirmText, setResetConfirmText] = useState("");
+  const [resettingDb, setResettingDb] = useState(false);
 
   const [allocAgentId, setAllocAgentId] = useState("");
   const [allocCatId, setAllocCatId] = useState("");
@@ -795,16 +799,25 @@ export default function AdminDashboardPage() {
                   );
                 })
                 .map((u) => (
-                <div key={u.id} className="px-6 py-3.5 flex items-center justify-between">
-                  <div>
-                    <div className="font-bold text-[#021024]">{u.fullName}</div>
-                    <div className="text-[#5483B3]">
+                <div key={u.id} className="px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#021024] truncate">{u.fullName}</div>
+                    <div className="text-[#5483B3] truncate">
                       {u.email} {u.phone ? `· ${u.phone}` : ""}
                     </div>
                   </div>
-                  <span className="rounded-full bg-[#C1E8FF]/60 px-3 py-1 font-semibold text-[#052659] uppercase text-[10px]">
-                    {u.role.replace("_", " ")}
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="rounded-full bg-[#C1E8FF]/60 px-2.5 py-1 font-semibold text-[#052659] uppercase text-[10px]">
+                      {u.role.replace("_", " ")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setInspectUserId(u.id)}
+                      className="rounded-xl bg-[#052659] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#021024]"
+                    >
+                      Manage / Reset
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1049,7 +1062,76 @@ export default function AdminDashboardPage() {
               ))}
             </div>
           </div>
+
+          {/* Danger Zone: Fresh Launch Database Reset */}
+          <div className="rounded-[24px] border-2 border-rose-200 bg-rose-50/70 p-6 space-y-4">
+            <div>
+              <div className="text-sm font-bold text-rose-900">
+                Fresh Launch Database Reset (Clear All Test / Demo Data)
+              </div>
+              <p className="mt-1 text-xs text-rose-800/85 leading-relaxed">
+                Clears all test tickets, orders, claims, remittances, agent allocations, donations,
+                inquiries, chat messages, posts, CRM contacts, and non-admin test accounts so the
+                platform starts 100% fresh for public launch.{" "}
+                <strong>Preserves:</strong> your Super Admin account, Jesse Pratt Concert 2026 event
+                & pricing, music library, website content, and chat rooms.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+              <input
+                type="text"
+                value={resetConfirmText}
+                onChange={(e) => setResetConfirmText(e.target.value)}
+                placeholder='Type "RESET FRESH" to unlock'
+                className="flex-1 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-base sm:text-xs font-mono text-rose-950 focus:outline-none focus:border-rose-600"
+              />
+              <button
+                type="button"
+                disabled={resettingDb || resetConfirmText.trim() !== "RESET FRESH"}
+                onClick={async () => {
+                  if (
+                    !window.confirm(
+                      "Are you 100% sure you want to clear all existing tickets, test accounts, orders, messages, and CRM contacts for a fresh launch?"
+                    )
+                  ) {
+                    return;
+                  }
+                  setResettingDb(true);
+                  try {
+                    const res = await fetch("/api/admin/reset-database", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ confirmation: "RESET FRESH" }),
+                    });
+                    const json = await res.json();
+                    if (!res.ok) throw new Error(json.error || "Reset failed");
+                    setResetConfirmText("");
+                    setNotice(json.message);
+                    await load(data.activeEvent?.id);
+                  } catch (err) {
+                    setNotice(err instanceof Error ? err.message : "Database reset failed");
+                  } finally {
+                    setResettingDb(false);
+                  }
+                }}
+                className="rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40 transition"
+              >
+                {resettingDb ? "Clearing Database..." : "Clear All Data & Start Fresh"}
+              </button>
+            </div>
+          </div>
         </div>
+      )}
+
+      {inspectUserId && (
+        <AdminUserAccountModal
+          userId={inspectUserId}
+          onClose={() => setInspectUserId(null)}
+          onChanged={(msg) => {
+            setNotice(msg);
+            load(data.activeEvent?.id);
+          }}
+        />
       )}
     </div>
   );

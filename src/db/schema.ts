@@ -149,6 +149,7 @@ export const users = pgTable(
     email: text("email").notNull().unique(),
     phone: text("phone"),
     fullName: text("full_name").notNull(),
+    avatarUrl: text("avatar_url"),
     passwordHash: text("password_hash").notNull(),
     role: userRoleEnum("role").notNull().default("attendee"),
     isActive: boolean("is_active").notNull().default(true),
