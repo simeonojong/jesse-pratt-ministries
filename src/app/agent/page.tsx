@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, AlertCircle, ExternalLink } from "lucide-react";
+import { CheckCircle2, AlertCircle, ExternalLink, Search } from "lucide-react";
 import { AgentAccountabilityCard } from "@/components/AgentAccountabilityCard";
+import { TicketClaimsReviewPanel } from "@/components/TicketClaimsReviewPanel";
+import { ShareableLinksPanel } from "@/components/ShareableLinksPanel";
 import { formatMoney } from "@/lib/format";
 
 interface AgentDashboardData {
@@ -68,7 +70,10 @@ export default function AgentPortalPage() {
   const [data, setData] = useState<AgentDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"register" | "bulk" | "remit" | "tickets">("register");
+  const [tab, setTab] = useState<"register" | "claims" | "links" | "bulk" | "remit" | "tickets">(
+    "register"
+  );
+  const [ticketSearch, setTicketSearch] = useState("");
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const [salesChannel, setSalesChannel] = useState<"agent_existing_physical" | "agent_new_sale">(
@@ -358,6 +363,8 @@ export default function AgentPortalPage() {
       <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 rounded-2xl sm:rounded-full bg-white p-1.5 border border-[#7DA0CA]/20 shadow-xs max-w-full">
         {[
           { id: "register", label: "Register Ticket" },
+          { id: "claims", label: "Verify Claims & Signups" },
+          { id: "links", label: "Share Links" },
           { id: "bulk", label: "Bulk Upload" },
           { id: "remit", label: "Submit Remittance" },
           { id: "tickets", label: `My Tickets (${data.tickets.length})` },
@@ -671,8 +678,28 @@ export default function AgentPortalPage() {
         </div>
       )}
 
+      {tab === "claims" && <TicketClaimsReviewPanel />}
+
+      {tab === "links" && (
+        <ShareableLinksPanel
+          defaultRef={data.summary?.agentName.toLowerCase().replace(/\s+/g, "-")}
+        />
+      )}
+
       {tab === "tickets" && (
         <div className="rounded-[24px] border border-[#7DA0CA]/20 bg-white overflow-hidden shadow-sm">
+          <div className="border-b border-[#7DA0CA]/15 p-4">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5483B3]" />
+              <input
+                type="search"
+                value={ticketSearch}
+                onChange={(e) => setTicketSearch(e.target.value)}
+                placeholder="Search tickets by name, phone, ticket #, or serial #..."
+                className="w-full rounded-xl border border-[#7DA0CA]/30 bg-[#F2F5F9] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#021024] focus:border-[#052659] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F2F5F9] text-[#5483B3] uppercase">
@@ -685,7 +712,19 @@ export default function AgentPortalPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#7DA0CA]/15">
-                {data.tickets.map((t) => (
+                {data.tickets
+                  .filter((t) => {
+                    const q = ticketSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      t.attendeeName.toLowerCase().includes(q) ||
+                      t.attendeePhone.toLowerCase().includes(q) ||
+                      t.ticketNumber.toLowerCase().includes(q) ||
+                      (t.physicalSerial || "").toLowerCase().includes(q) ||
+                      t.categoryName.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((t) => (
                   <tr key={t.id}>
                     <td className="px-6 py-3.5">
                       <div className="font-bold text-[#021024]">{t.attendeeName}</div>

@@ -738,3 +738,33 @@ export const testimonials = pgTable(
   (t) => [index("testimonials_created_idx").on(t.createdAt)]
 );
 
+export const ticketClaims = pgTable(
+  "ticket_claims",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id),
+    categoryId: uuid("category_id").references(() => ticketCategories.id),
+    fullName: text("full_name").notNull(),
+    phone: text("phone").notNull(),
+    whatsapp: text("whatsapp").notNull(),
+    email: text("email").notNull(),
+    physicalSerial: text("physical_serial"),
+    ticketPhotoData: text("ticket_photo_data").notNull(),
+    sourceRef: text("source_ref"),
+    notes: text("notes"),
+    status: text("status").notNull().default("pending"), // "pending" | "approved" | "rejected"
+    reviewedById: uuid("reviewed_by_id").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewNotes: text("review_notes"),
+    generatedTicketId: uuid("generated_ticket_id").references(() => tickets.id),
+    generatedUserId: uuid("generated_user_id").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("ticket_claims_status_idx").on(t.status, t.createdAt),
+    index("ticket_claims_event_idx").on(t.eventId),
+  ]
+);
+

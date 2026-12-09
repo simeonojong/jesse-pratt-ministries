@@ -10,10 +10,13 @@ import {
   AlertCircle,
   CheckCircle2,
   Calendar,
+  Search,
 } from "lucide-react";
 import { AgentAccountabilityCard, type AccountabilityData } from "@/components/AgentAccountabilityCard";
 import { AdminCommunityAndMessaging } from "@/components/AdminCommunityAndMessaging";
 import { AdminMusicManager } from "@/components/AdminMusicManager";
+import { TicketClaimsReviewPanel } from "@/components/TicketClaimsReviewPanel";
+import { ShareableLinksPanel } from "@/components/ShareableLinksPanel";
 import { formatMoney } from "@/lib/format";
 
 interface AdminData {
@@ -124,9 +127,21 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<
-    "overview" | "allocations" | "community" | "music" | "users" | "crm" | "messages" | "cms"
+    | "overview"
+    | "claims"
+    | "links"
+    | "allocations"
+    | "community"
+    | "music"
+    | "users"
+    | "crm"
+    | "messages"
+    | "cms"
   >("overview");
   const [notice, setNotice] = useState<string | null>(null);
+  const [userSearch, setUserSearch] = useState("");
+  const [crmSearch, setCrmSearch] = useState("");
+  const [msgSearch, setMsgSearch] = useState("");
 
   const [allocAgentId, setAllocAgentId] = useState("");
   const [allocCatId, setAllocCatId] = useState("");
@@ -345,6 +360,8 @@ export default function AdminDashboardPage() {
       <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 rounded-2xl sm:rounded-full bg-white p-1.5 border border-[#7DA0CA]/20 shadow-xs max-w-full">
         {[
           { id: "overview", label: "Overview" },
+          { id: "claims", label: "Verify Claims & Signups" },
+          { id: "links", label: "Share Links" },
           { id: "allocations", label: "Allocations & Events" },
           { id: "community", label: "Feed & Projects" },
           { id: "music", label: "Music Links" },
@@ -366,6 +383,12 @@ export default function AdminDashboardPage() {
           </button>
         ))}
       </div>
+
+      {/* TAB: CLAIMS & SIGNUPS */}
+      {tab === "claims" && <TicketClaimsReviewPanel />}
+
+      {/* TAB: SHAREABLE LINKS */}
+      {tab === "links" && <ShareableLinksPanel />}
 
       {/* TAB: OVERVIEW (Quixotic Bento Grid) */}
       {tab === "overview" && ov && (
@@ -744,11 +767,34 @@ export default function AdminDashboardPage() {
           </form>
 
           <div className="lg:col-span-7 rounded-[24px] bg-white border border-[#7DA0CA]/20 shadow-sm overflow-hidden">
-            <div className="border-b border-[#7DA0CA]/20 px-6 py-4 text-sm font-bold text-[#021024]">
-              Registered Accounts
+            <div className="border-b border-[#7DA0CA]/20 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <span className="text-sm font-bold text-[#021024]">
+                Registered Accounts ({data.users.length})
+              </span>
+              <div className="relative sm:w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5483B3]" />
+                <input
+                  type="search"
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  placeholder="Search name, email, role..."
+                  className="w-full rounded-xl border border-[#7DA0CA]/30 bg-[#F2F5F9] py-2 pl-8 pr-3 text-base sm:text-xs text-[#021024] focus:border-[#052659] focus:bg-white focus:outline-none"
+                />
+              </div>
             </div>
             <div className="divide-y divide-[#7DA0CA]/15 text-xs">
-              {data.users.map((u) => (
+              {data.users
+                .filter((u) => {
+                  const q = userSearch.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    u.fullName.toLowerCase().includes(q) ||
+                    u.email.toLowerCase().includes(q) ||
+                    (u.phone || "").toLowerCase().includes(q) ||
+                    u.role.toLowerCase().includes(q)
+                  );
+                })
+                .map((u) => (
                 <div key={u.id} className="px-6 py-3.5 flex items-center justify-between">
                   <div>
                     <div className="font-bold text-[#021024]">{u.fullName}</div>
@@ -778,8 +824,20 @@ export default function AdminDashboardPage() {
             </a>
           </div>
           <div className="rounded-[24px] bg-white border border-[#7DA0CA]/20 shadow-sm overflow-hidden">
-            <div className="border-b border-[#7DA0CA]/20 px-6 py-4 text-sm font-bold text-[#021024]">
-              Audience & Supporter Directory
+            <div className="border-b border-[#7DA0CA]/20 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <span className="text-sm font-bold text-[#021024]">
+                Audience & Supporter Directory ({data.contacts.length})
+              </span>
+              <div className="relative sm:w-72">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5483B3]" />
+                <input
+                  type="search"
+                  value={crmSearch}
+                  onChange={(e) => setCrmSearch(e.target.value)}
+                  placeholder="Search supporter name, phone, email..."
+                  className="w-full rounded-xl border border-[#7DA0CA]/30 bg-[#F2F5F9] py-2 pl-8 pr-3 text-base sm:text-xs text-[#021024] focus:border-[#052659] focus:bg-white focus:outline-none"
+                />
+              </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -792,7 +850,18 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#7DA0CA]/15">
-                  {data.contacts.map((c) => (
+                  {data.contacts
+                    .filter((c) => {
+                      const q = crmSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        c.fullName.toLowerCase().includes(q) ||
+                        c.phone.toLowerCase().includes(q) ||
+                        (c.email || "").toLowerCase().includes(q) ||
+                        c.supporterCategory.toLowerCase().includes(q)
+                      );
+                    })
+                    .map((c) => (
                     <tr key={c.id}>
                       <td className="px-6 py-3.5 font-semibold text-[#021024]">{c.fullName}</td>
                       <td className="px-6 py-3.5 text-[#5483B3]">
@@ -886,11 +955,34 @@ export default function AdminDashboardPage() {
             }}
           />
           <div className="rounded-[24px] bg-white border border-[#7DA0CA]/20 shadow-sm overflow-hidden">
-          <div className="border-b border-[#7DA0CA]/20 px-6 py-4 text-sm font-bold text-[#021024]">
-            WhatsApp & Email Delivery Outbox
+          <div className="border-b border-[#7DA0CA]/20 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span className="text-sm font-bold text-[#021024]">
+              WhatsApp & Email Delivery Outbox
+            </span>
+            <div className="relative sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5483B3]" />
+              <input
+                type="search"
+                value={msgSearch}
+                onChange={(e) => setMsgSearch(e.target.value)}
+                placeholder="Search recipient, channel, message..."
+                className="w-full rounded-xl border border-[#7DA0CA]/30 bg-[#F2F5F9] py-2 pl-8 pr-3 text-base sm:text-xs text-[#021024] focus:border-[#052659] focus:bg-white focus:outline-none"
+              />
+            </div>
           </div>
           <div className="divide-y divide-[#7DA0CA]/15 text-xs">
-            {data.messageLogs.map((m) => (
+            {data.messageLogs
+              .filter((m) => {
+                const q = msgSearch.trim().toLowerCase();
+                if (!q) return true;
+                return (
+                  m.recipient.toLowerCase().includes(q) ||
+                  m.channel.toLowerCase().includes(q) ||
+                  m.body.toLowerCase().includes(q) ||
+                  m.trigger.toLowerCase().includes(q)
+                );
+              })
+              .map((m) => (
               <div key={m.id} className="px-6 py-4 flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1.5 max-w-2xl">
                   <div className="flex items-center gap-2">

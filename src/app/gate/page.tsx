@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   AlertCircle,
 } from "lucide-react";
+import { TicketClaimsReviewPanel } from "@/components/TicketClaimsReviewPanel";
 
 interface GateState {
   events: Array<{ id: string; name: string; venue: string; status: string }>;
@@ -63,6 +64,7 @@ export default function GateCheckInPage() {
   const [outcome, setOutcome] = useState<ScanOutcome | null>(null);
   const [scanning, setScanning] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
+  const [view, setView] = useState<"scanner" | "claims">("scanner");
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -216,6 +218,31 @@ export default function GateCheckInPage() {
         </div>
       </div>
 
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 rounded-2xl sm:rounded-full bg-white p-1.5 border border-[#7DA0CA]/20 shadow-xs w-fit max-w-full">
+        <button
+          type="button"
+          onClick={() => setView("scanner")}
+          className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+            view === "scanner" ? "bg-[#052659] text-white" : "text-[#5483B3] hover:bg-[#F2F5F9]"
+          }`}
+        >
+          QR & Gate Scanner
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("claims")}
+          className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+            view === "claims" ? "bg-[#052659] text-white" : "text-[#5483B3] hover:bg-[#F2F5F9]"
+          }`}
+        >
+          Signups & Ticket Claims
+        </button>
+      </div>
+
+      {view === "claims" ? (
+        <TicketClaimsReviewPanel />
+      ) : (
+        <>
       {outcome && (
         <div
           className={`rounded-[24px] border p-5 flex items-start gap-3 ${
@@ -381,6 +408,8 @@ export default function GateCheckInPage() {
           ))}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

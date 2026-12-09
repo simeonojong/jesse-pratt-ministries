@@ -140,13 +140,19 @@ export function ConcertShowcase({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <Link
                     href={`/events/${slug}`}
                     className="inline-flex items-center gap-2 rounded-lg bg-[#C1E8FF] px-5 py-2.5 text-xs font-bold text-[#021024] hover:bg-white transition"
                   >
                     Reserve {activeTier.name}
                     <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href="/claim-ticket"
+                    className="rounded-lg border border-[#C1E8FF]/40 bg-white/10 px-4 py-2.5 text-xs font-semibold text-[#C1E8FF] hover:bg-white/20 transition"
+                  >
+                    Already Bought a Ticket?
                   </Link>
                   <Link
                     href="/tickets"

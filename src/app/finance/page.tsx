@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, XCircle, HelpCircle, Download, AlertCircle } from "lucide-react";
 import { AgentAccountabilityCard, type AccountabilityData } from "@/components/AgentAccountabilityCard";
+import { TicketClaimsReviewPanel } from "@/components/TicketClaimsReviewPanel";
 import { formatMoney } from "@/lib/format";
 
 interface FinanceData {
@@ -65,6 +66,7 @@ export default function FinancePortalPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [view, setView] = useState<"finance" | "claims">("finance");
 
   const load = useCallback(async (eventId?: string) => {
     setLoading(true);
@@ -190,6 +192,31 @@ export default function FinancePortalPage() {
         </div>
       </div>
 
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 rounded-2xl sm:rounded-full bg-white p-1.5 border border-[#7DA0CA]/20 shadow-xs w-fit max-w-full">
+        <button
+          type="button"
+          onClick={() => setView("finance")}
+          className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+            view === "finance" ? "bg-[#052659] text-white" : "text-[#5483B3] hover:bg-[#F2F5F9]"
+          }`}
+        >
+          Financial Reconciliation
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("claims")}
+          className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+            view === "claims" ? "bg-[#052659] text-white" : "text-[#5483B3] hover:bg-[#F2F5F9]"
+          }`}
+        >
+          Verify Claims & Signups
+        </button>
+      </div>
+
+      {view === "claims" ? (
+        <TicketClaimsReviewPanel />
+      ) : (
+        <>
       {/* Headline Financial KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-[24px] border border-[#7DA0CA]/20 bg-white p-5 shadow-sm">
@@ -468,6 +495,8 @@ export default function FinancePortalPage() {
           <AgentAccountabilityCard key={a.agentId} data={a} subtitle="Reconciled agent ledger" />
         ))}
       </div>
+        </>
+      )}
     </div>
   );
 }

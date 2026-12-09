@@ -821,7 +821,10 @@ export default function CommunityHubPage() {
       )}
 
       {/* ── STICKY MOBILE BOTTOM NAVIGATION BAR ── */}
-      <nav className="no-print fixed bottom-3 left-3 right-3 z-40 md:hidden rounded-full border border-[#7DA0CA]/30 bg-white/95 p-1.5 shadow-xl shadow-[#021024]/15 backdrop-blur-md grid grid-cols-4 gap-1">
+      <nav
+        className="no-print fixed left-3 right-3 z-40 md:hidden rounded-full border border-[#7DA0CA]/30 bg-white/95 p-1.5 shadow-xl shadow-[#021024]/15 backdrop-blur-md grid grid-cols-4 gap-1"
+        style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
         {[
           { id: "feed", label: "Feed", icon: Newspaper },
           { id: "projects", label: "Projects", icon: HeartHandshake },

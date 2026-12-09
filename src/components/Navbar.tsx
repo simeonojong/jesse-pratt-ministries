@@ -175,6 +175,14 @@ export function Navbar() {
                 Bookings
               </Link>
               <Link
+                href="/claim-ticket"
+                className={`font-semibold transition ${
+                  pathname === "/claim-ticket" ? "text-[#052659]" : "text-[#052659] hover:text-[#021024]"
+                }`}
+              >
+                Register Ticket
+              </Link>
+              <Link
                 href="/tickets"
                 className={`font-semibold transition ${
                   pathname === "/tickets" ? "text-[#052659]" : "text-[#052659] hover:text-[#021024]"
@@ -282,9 +290,22 @@ export function Navbar() {
               <Link href="/blog" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
                 JPM Blog & Testimonials
               </Link>
+              <Link href="/claim-ticket" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
+                Register Physical Ticket
+              </Link>
               <Link href="/tickets" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
                 Find / Verify Ticket
               </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  window.dispatchEvent(new CustomEvent("jpm-open-pwa-install"));
+                }}
+                className="block w-full text-left rounded-xl px-3 py-2.5 text-xs font-semibold text-[#5483B3] hover:bg-[#F2F5F9]"
+              >
+                Install JPM App on Phone (iPhone / Android)
+              </button>
               <Link href="/" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 text-[#5483B3] hover:bg-[#F2F5F9]">
                 Public Website
               </Link>
@@ -306,9 +327,22 @@ export function Navbar() {
               <Link href="/#bookings" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 hover:bg-[#F2F5F9]">
                 Bookings
               </Link>
+              <Link href="/claim-ticket" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 font-semibold text-[#052659] bg-[#C1E8FF]/25 hover:bg-[#C1E8FF]/40">
+                Already Bought a Ticket? Register Here
+              </Link>
               <Link href="/tickets" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2.5 font-semibold text-[#052659] hover:bg-[#F2F5F9]">
                 Find My Ticket
               </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  window.dispatchEvent(new CustomEvent("jpm-open-pwa-install"));
+                }}
+                className="block w-full text-left rounded-xl px-3 py-2.5 text-xs font-semibold text-[#5483B3] hover:bg-[#F2F5F9]"
+              >
+                Install JPM App on Phone (iPhone / Android)
+              </button>
               <div className="pt-3 border-t border-[#021024]/10">
                 <Link
                   href="/login"
