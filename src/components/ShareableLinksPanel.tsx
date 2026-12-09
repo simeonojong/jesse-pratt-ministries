@@ -47,7 +47,7 @@ const QUICK_LINKS: QuickLink[] = [
 ];
 
 export function ShareableLinksPanel({ defaultRef }: { defaultRef?: string }) {
-  const [origin, setOrigin] = useState("https://jesse-pratt-ministries.vercel.app");
+  const [origin, setOrigin] = useState("https://www.jesseprattministries.com");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [customTarget, setCustomTarget] = useState(QUICK_LINKS[0].path);
   const [customTag, setCustomTag] = useState(defaultRef || "");
