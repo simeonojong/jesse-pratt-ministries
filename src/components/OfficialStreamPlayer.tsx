@@ -1,68 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { Play, Pause, ExternalLink } from "lucide-react";
+import { Play, Square, ExternalLink } from "lucide-react";
+import {
+  useGlobalMusic,
+  getDefaultPlatform,
+  toEmbedUrl,
+  type GlobalStreamTrack,
+  type PlatformKey,
+} from "./GlobalMusicProvider";
 
-export interface StreamRelease {
-  id: string;
-  title: string;
-  releaseType: string;
-  releaseDate: string;
-  coverUrl: string | null;
-  description: string | null;
-  streamingLinks: {
-    spotify?: string;
-    appleMusic?: string;
-    youtube?: string;
-    audiomack?: string;
-  } | null;
-}
-
-type PlatformKey = "spotify" | "appleMusic" | "youtube" | "audiomack";
-
-export function toEmbedUrl(platform: PlatformKey, rawUrl: string): string | null {
-  try {
-    const u = new URL(rawUrl);
-    if (platform === "spotify" && u.hostname.includes("spotify.com")) {
-      if (u.pathname.startsWith("/embed/")) return rawUrl;
-      return `https://open.spotify.com/embed${u.pathname}`;
-    }
-    if (platform === "appleMusic" && u.hostname.includes("music.apple.com")) {
-      return `https://embed.music.apple.com${u.pathname}${u.search}`;
-    }
-    if (platform === "youtube") {
-      let vid = "";
-      if (u.hostname.includes("youtu.be")) {
-        vid = u.pathname.replace("/", "");
-      } else if (u.searchParams.get("v")) {
-        vid = u.searchParams.get("v") || "";
-      } else if (u.pathname.includes("/embed/")) {
-        vid = u.pathname.split("/embed/")[1]?.split("/")[0] || "";
-      }
-      if (vid) return `https://www.youtube.com/embed/${vid}?rel=0`;
-      return null;
-    }
-    if (platform === "audiomack" && u.hostname.includes("audiomack.com")) {
-      if (u.pathname.includes("/song/") || u.pathname.includes("/album/")) {
-        return `https://audiomack.com/embed${u.pathname}`;
-      }
-      return null;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function getDefaultPlatform(links: StreamRelease["streamingLinks"]): PlatformKey | null {
-  if (!links) return null;
-  const order: PlatformKey[] = ["spotify", "appleMusic", "youtube", "audiomack"];
-  for (const key of order) {
-    const url = links[key];
-    if (url && toEmbedUrl(key, url)) return key;
-  }
-  return null;
-}
+export type StreamRelease = GlobalStreamTrack;
+export { toEmbedUrl };
 
 export function OfficialStreamPlayer({
   releases,
@@ -71,9 +19,7 @@ export function OfficialStreamPlayer({
   releases: StreamRelease[];
   theme?: "dark" | "light";
 }) {
-  const [activeId, setActiveId] = useState<string | null>(releases[0]?.id ?? null);
-  const [platformByTrack, setPlatformByTrack] = useState<Record<string, PlatformKey>>({});
-
+  const { currentTrack, currentPlatform, playTrack, stopTrack } = useGlobalMusic();
   const isDark = theme === "dark";
 
   return (
@@ -86,35 +32,38 @@ export function OfficialStreamPlayer({
     >
       {releases.map((rel) => {
         const links = rel.streamingLinks ?? {};
-        const isOpen = activeId === rel.id;
-        const selectedPlatform = platformByTrack[rel.id] || getDefaultPlatform(links);
-        const rawUrl = selectedPlatform ? links[selectedPlatform] : undefined;
-        const embedUrl =
-          selectedPlatform && rawUrl ? toEmbedUrl(selectedPlatform, rawUrl) : null;
-
+        const isPlaying = currentTrack?.id === rel.id;
+        const defaultPlatform = getDefaultPlatform(links);
         const embeddablePlatforms = (
           ["spotify", "appleMusic", "youtube", "audiomack"] as PlatformKey[]
         ).filter((p) => Boolean(links[p] && toEmbedUrl(p, links[p]!)));
 
         return (
-          <div key={rel.id} className="py-5 space-y-4">
-            <div className="grid gap-4 md:grid-cols-12 items-center">
+          <div key={rel.id} className="py-4 sm:py-5 space-y-3">
+            <div className="grid gap-3 md:gap-4 md:grid-cols-12 items-center">
               {/* Play Button + Artwork + Title */}
-              <div className="md:col-span-7 flex items-center gap-4">
+              <div className="md:col-span-7 flex items-center gap-3 sm:gap-4 min-w-0">
                 <button
                   type="button"
-                  onClick={() => setActiveId(isOpen ? null : rel.id)}
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition ${
-                    isOpen
+                  onClick={() => {
+                    if (isPlaying) {
+                      stopTrack();
+                    } else if (defaultPlatform) {
+                      playTrack(rel, defaultPlatform);
+                    }
+                  }}
+                  disabled={!defaultPlatform}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-40 ${
+                    isPlaying
                       ? "bg-[#C1E8FF] text-[#021024]"
                       : isDark
-                      ? "bg-white/10 text-white hover:bg-[#C1E8FF] hover:text-[#021024]"
-                      : "bg-[#052659] text-white hover:bg-[#021024]"
+                        ? "bg-white/10 text-white hover:bg-[#C1E8FF] hover:text-[#021024]"
+                        : "bg-[#052659] text-white hover:bg-[#021024]"
                   }`}
-                  aria-label={isOpen ? `Hide player for ${rel.title}` : `Play ${rel.title}`}
+                  aria-label={isPlaying ? `Stop ${rel.title}` : `Play ${rel.title}`}
                 >
-                  {isOpen ? (
-                    <Pause className="h-4 w-4" />
+                  {isPlaying ? (
+                    <Square className="h-3.5 w-3.5 fill-current" />
                   ) : (
                     <Play className="h-4 w-4 ml-0.5" />
                   )}
@@ -125,14 +74,14 @@ export function OfficialStreamPlayer({
                   <img
                     src={rel.coverUrl}
                     alt={rel.title}
-                    className="h-14 w-14 rounded-lg object-cover shrink-0 border border-white/15"
+                    className="h-12 w-12 sm:h-14 sm:w-14 rounded-lg object-cover shrink-0 border border-white/15"
                   />
                 )}
 
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <h3
-                      className={`text-base sm:text-lg font-bold truncate ${
+                      className={`text-sm sm:text-lg font-bold truncate ${
                         isDark ? "text-white" : "text-[#021024]"
                       }`}
                     >
@@ -155,11 +104,30 @@ export function OfficialStreamPlayer({
                       {rel.description}
                     </p>
                   )}
+                  {isPlaying && currentPlatform && (
+                    <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      Playing in persistent player ({currentPlatform === "appleMusic" ? "Apple Music" : currentPlatform})
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Direct External Platform Links */}
-              <div className="md:col-span-5 flex flex-wrap md:justify-end items-center gap-3 text-xs font-semibold">
+              {/* Direct External Platform Links + Quick Platform Play */}
+              <div className="md:col-span-5 flex flex-wrap md:justify-end items-center gap-2.5 text-xs font-semibold">
+                {embeddablePlatforms.length > 0 && !isPlaying && (
+                  <button
+                    type="button"
+                    onClick={() => playTrack(rel, embeddablePlatforms[0])}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                      isDark
+                        ? "bg-white/15 text-[#C1E8FF] hover:bg-[#C1E8FF] hover:text-[#021024]"
+                        : "bg-[#052659]/10 text-[#052659] hover:bg-[#052659] hover:text-white"
+                    }`}
+                  >
+                    Play Here
+                  </button>
+                )}
                 {links.spotify && (
                   <a
                     href={links.spotify}
@@ -218,87 +186,6 @@ export function OfficialStreamPlayer({
                 )}
               </div>
             </div>
-
-            {/* Official Embedded Platform Stream Player (Registers Official Streams) */}
-            {isOpen && embedUrl && selectedPlatform && (
-              <div
-                className={`rounded-xl p-3 sm:p-4 space-y-3 overflow-hidden max-w-full ${
-                  isDark
-                    ? "bg-[#021024]/70 border border-white/10"
-                    : "bg-[#F2F5F9] border border-[#7DA0CA]/25"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`text-[11px] font-medium ${
-                      isDark ? "text-[#7DA0CA]" : "text-[#5483B3]"
-                    }`}
-                  >
-                    Official embedded stream — plays register directly on{" "}
-                    <strong className={isDark ? "text-[#C1E8FF]" : "text-[#021024]"}>
-                      {selectedPlatform === "appleMusic"
-                        ? "Apple Music"
-                        : selectedPlatform.charAt(0).toUpperCase() + selectedPlatform.slice(1)}
-                    </strong>
-                  </span>
-
-                  {embeddablePlatforms.length > 1 && (
-                    <div className="flex items-center gap-1.5">
-                      {embeddablePlatforms.map((p) => (
-                        <button
-                          key={p}
-                          type="button"
-                          onClick={() =>
-                            setPlatformByTrack((prev) => ({ ...prev, [rel.id]: p }))
-                          }
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
-                            selectedPlatform === p
-                              ? "bg-[#C1E8FF] text-[#021024]"
-                              : isDark
-                              ? "bg-white/10 text-[#C1E8FF]"
-                              : "bg-white text-[#5483B3]"
-                          }`}
-                        >
-                          {p === "appleMusic"
-                            ? "Apple Music"
-                            : p.charAt(0).toUpperCase() + p.slice(1)}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {selectedPlatform === "youtube" ? (
-                  <div className="aspect-video max-w-2xl overflow-hidden rounded-lg bg-black">
-                    <iframe
-                      src={embedUrl}
-                      title={rel.title}
-                      className="h-full w-full"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-                ) : selectedPlatform === "appleMusic" ? (
-                  <iframe
-                    src={embedUrl}
-                    title={rel.title}
-                    height={175}
-                    className="w-full overflow-hidden rounded-lg border-0 bg-transparent"
-                    allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
-                    sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-                  />
-                ) : (
-                  <iframe
-                    src={embedUrl}
-                    title={rel.title}
-                    height={152}
-                    className="w-full rounded-lg border-0"
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    loading="lazy"
-                  />
-                )}
-              </div>
-            )}
           </div>
         );
       })}

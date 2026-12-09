@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X, LogOut } from "lucide-react";
 import { JpmLogo } from "./JpmLogo";
+import { NotificationCenter } from "./NotificationCenter";
 
 interface NavUser {
   id: string;
@@ -197,6 +198,7 @@ export function Navbar() {
         <div className="hidden items-center gap-2.5 md:flex">
           {user && portal ? (
             <>
+              <NotificationCenter />
               <Link
                 href={portal.href}
                 className="rounded-lg bg-[#052659] px-4 py-2 text-xs font-semibold text-white hover:bg-[#021024] transition"
@@ -221,13 +223,16 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#021024]/15 text-[#021024] md:hidden"
-          aria-label="Toggle Menu"
-        >
-          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {user && <NotificationCenter />}
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#021024]/15 text-[#021024]"
+            aria-label="Toggle Menu"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (

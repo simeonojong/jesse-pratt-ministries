@@ -11,6 +11,7 @@ import "@fontsource/plus-jakarta-sans/700.css";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
+import { GlobalMusicProvider } from "@/components/GlobalMusicProvider";
 
 export const metadata: Metadata = {
   title: "Jesse Pratt Ministries | Official Platform",
@@ -42,9 +43,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="overflow-x-clip">
       <body className="min-h-screen overflow-x-clip bg-[#F2F5F9] text-[#021024] antialiased">
-        <Navbar />
-        <main className="overflow-x-clip">{children}</main>
-        <PwaInstallPrompt />
+        <GlobalMusicProvider>
+          <Navbar />
+          <main className="overflow-x-clip">{children}</main>
+          <PwaInstallPrompt />
+        </GlobalMusicProvider>
       </body>
     </html>
   );
