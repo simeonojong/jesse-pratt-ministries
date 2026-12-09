@@ -165,7 +165,34 @@ async function deliverViaProvider(
   body: string
 ): Promise<{ provider: string; ok: boolean; error?: string }> {
   if (channel === "whatsapp") {
-    const provider = process.env.WHATSAPP_PROVIDER || "outbox";
+    const provider =
+      process.env.WHATSAPP_PROVIDER ||
+      (process.env.WASENDER_API_KEY ? "wasenderapi" : "outbox");
+
+    if (provider === "wasenderapi" && process.env.WASENDER_API_KEY) {
+      try {
+        const cleanTo = recipient.replace(/\D/g, "");
+        const res = await fetch("https://www.wasenderapi.com/api/send-message", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${process.env.WASENDER_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            to: cleanTo,
+            text: body,
+          }),
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          return { provider: "wasenderapi", ok: false, error: `WasenderAPI ${res.status}: ${text}` };
+        }
+        return { provider: "wasenderapi", ok: true };
+      } catch (err) {
+        return { provider: "wasenderapi", ok: false, error: String(err) };
+      }
+    }
+
     if (provider === "meta_whatsapp" && process.env.META_WHATSAPP_TOKEN && process.env.META_WHATSAPP_PHONE_NUMBER_ID) {
       try {
         const res = await fetch(
@@ -289,7 +316,8 @@ export async function sendNotificationSafe(params: {
           body,
           provider:
             target.channel === "whatsapp"
-              ? process.env.WHATSAPP_PROVIDER || "outbox"
+              ? process.env.WHATSAPP_PROVIDER ||
+                (process.env.WASENDER_API_KEY ? "wasenderapi" : "outbox")
               : process.env.EMAIL_PROVIDER || "outbox",
           status: "queued",
           attempts: 1,

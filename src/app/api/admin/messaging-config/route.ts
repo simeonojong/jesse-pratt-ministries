@@ -43,7 +43,9 @@ export async function GET() {
     return NextResponse.json({
       config,
       providerStatus: {
-        whatsappProvider: process.env.WHATSAPP_PROVIDER || "outbox",
+        whatsappProvider:
+          process.env.WHATSAPP_PROVIDER ||
+          (process.env.WASENDER_API_KEY ? "wasenderapi" : "outbox"),
         emailProvider: process.env.EMAIL_PROVIDER || "outbox",
       },
       donations: allDonations,
