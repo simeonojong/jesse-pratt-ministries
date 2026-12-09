@@ -1,0 +1,276 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Menu, X, LogOut } from "lucide-react";
+import { JpmLogo } from "./JpmLogo";
+
+interface NavUser {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string;
+}
+
+const ROLE_PORTALS: Record<string, { label: string; href: string }> = {
+  super_admin: { label: "Admin", href: "/admin" },
+  event_admin: { label: "Admin", href: "/admin" },
+  agent: { label: "Agent Portal", href: "/agent" },
+  finance_officer: { label: "Finance", href: "/finance" },
+  gate_officer: { label: "Gate", href: "/gate" },
+  attendee: { label: "Ministry Hub", href: "/community" },
+};
+
+export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<NavUser | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isPortal =
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/agent") ||
+    pathname.startsWith("/finance") ||
+    pathname.startsWith("/gate") ||
+    pathname.startsWith("/community") ||
+    pathname.startsWith("/library") ||
+    pathname.startsWith("/blog");
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => setUser(d.user ?? null))
+      .catch(() => setUser(null));
+  }, [pathname]);
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    router.push("/");
+    router.refresh();
+  }
+
+  const portal = user ? ROLE_PORTALS[user.role] : null;
+
+  return (
+    <header className="no-print sticky top-0 z-40 border-b border-[#021024]/10 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <Link href="/" className="shrink-0" aria-label="Jesse Pratt Ministries">
+          <JpmLogo variant="dark" size="sm" />
+        </Link>
+
+        <nav className="hidden items-center gap-7 text-xs font-medium text-[#021024]/75 md:flex">
+          {isPortal && user ? (
+            <>
+              {(user.role === "super_admin" || user.role === "event_admin") && (
+                <>
+                  <Link
+                    href="/admin"
+                    className={`py-1 transition ${
+                      pathname === "/admin"
+                        ? "font-semibold text-[#021024] border-b-2 border-[#052659]"
+                        : "hover:text-[#021024]"
+                    }`}
+                  >
+                    Dashboard
+                  </Link>
+                  <Link
+                    href="/finance"
+                    className={`py-1 transition ${
+                      pathname === "/finance"
+                        ? "font-semibold text-[#021024] border-b-2 border-[#052659]"
+                        : "hover:text-[#021024]"
+                    }`}
+                  >
+                    Finance
+                  </Link>
+                  <Link
+                    href="/gate"
+                    className={`py-1 transition ${
+                      pathname === "/gate"
+                        ? "font-semibold text-[#021024] border-b-2 border-[#052659]"
+                        : "hover:text-[#021024]"
+                    }`}
+                  >
+                    Gate Check-In
+                  </Link>
+                  <Link
+                    href="/community"
+                    className={`py-1 transition ${
+                      pathname === "/community"
+                        ? "font-semibold text-[#021024] border-b-2 border-[#052659]"
+                        : "hover:text-[#021024]"
+                    }`}
+                  >
+                    Community
+                  </Link>
+                </>
+              )}
+              {user.role === "agent" && (
+                <Link href="/agent" className="font-semibold text-[#021024]">
+                  Agent Workspace
+                </Link>
+              )}
+              {user.role === "finance_officer" && (
+                <Link href="/finance" className="font-semibold text-[#021024]">
+                  Finance Reconciliation
+                </Link>
+              )}
+              {user.role === "gate_officer" && (
+                <Link href="/gate" className="font-semibold text-[#021024]">
+                  Gate Scanner
+                </Link>
+              )}
+              {user.role === "attendee" && (
+                <Link href="/community" className="font-semibold text-[#021024]">
+                  Ministry Hub
+                </Link>
+              )}
+              <Link
+                href="/library"
+                className={`py-1 transition ${
+                  pathname === "/library"
+                    ? "font-semibold text-[#021024] border-b-2 border-[#052659]"
+                    : "hover:text-[#021024]"
+                }`}
+              >
+                Library
+              </Link>
+              <Link
+                href="/blog"
+                className={`py-1 transition ${
+                  pathname === "/blog"
+                    ? "font-semibold text-[#021024] border-b-2 border-[#052659]"
+                    : "hover:text-[#021024]"
+                }`}
+              >
+                JPM Blog
+              </Link>
+              <Link href="/" className="hover:text-[#021024] transition">
+                Public Site
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/#concert" className="hover:text-[#021024] transition">
+                Concert 2026
+              </Link>
+              <Link href="/#gallery" className="hover:text-[#021024] transition">
+                Gallery
+              </Link>
+              <Link href="/#about" className="hover:text-[#021024] transition">
+                About
+              </Link>
+              <Link href="/#music" className="hover:text-[#021024] transition">
+                Music
+              </Link>
+              <Link href="/library" className="hover:text-[#021024] transition">
+                Library
+              </Link>
+              <Link href="/blog" className="hover:text-[#021024] transition">
+                JPM Blog
+              </Link>
+              <Link href="/#bookings" className="hover:text-[#021024] transition">
+                Bookings
+              </Link>
+              <Link
+                href="/tickets"
+                className={`font-semibold transition ${
+                  pathname === "/tickets" ? "text-[#052659]" : "text-[#052659] hover:text-[#021024]"
+                }`}
+              >
+                Find Ticket
+              </Link>
+            </>
+          )}
+        </nav>
+
+        <div className="hidden items-center gap-2.5 md:flex">
+          {user && portal ? (
+            <>
+              <Link
+                href={portal.href}
+                className="rounded-lg bg-[#052659] px-4 py-2 text-xs font-semibold text-white hover:bg-[#021024] transition"
+              >
+                {user.fullName.split(" ")[0]} · {portal.label}
+              </Link>
+              <button
+                onClick={handleLogout}
+                title="Sign out"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#021024]/15 text-[#021024] hover:bg-[#F2F5F9] transition"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-lg bg-[#021024] px-4 py-2 text-xs font-semibold text-white hover:bg-[#052659] transition"
+            >
+              Sign In
+            </Link>
+          )}
+        </div>
+
+        <button
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#021024]/15 text-[#021024] md:hidden"
+          aria-label="Toggle Menu"
+        >
+          {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+        </button>
+      </div>
+
+      {mobileOpen && (
+        <div className="border-t border-[#021024]/10 bg-white px-4 py-4 md:hidden space-y-3 text-sm font-medium text-[#021024]">
+          <Link href="/#concert" onClick={() => setMobileOpen(false)} className="block py-1">
+            Concert 2026
+          </Link>
+          <Link href="/#gallery" onClick={() => setMobileOpen(false)} className="block py-1">
+            Gallery
+          </Link>
+          <Link href="/#about" onClick={() => setMobileOpen(false)} className="block py-1">
+            About
+          </Link>
+          <Link href="/#music" onClick={() => setMobileOpen(false)} className="block py-1">
+            Music
+          </Link>
+          <Link href="/#bookings" onClick={() => setMobileOpen(false)} className="block py-1">
+            Bookings
+          </Link>
+          <Link href="/tickets" onClick={() => setMobileOpen(false)} className="block py-1 font-semibold text-[#052659]">
+            Find My Ticket
+          </Link>
+          <div className="pt-3 border-t border-[#021024]/10 flex items-center gap-2">
+            {user && portal ? (
+              <>
+                <Link
+                  href={portal.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 text-center rounded-lg bg-[#052659] px-4 py-2.5 text-xs font-semibold text-white"
+                >
+                  {portal.label}
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="rounded-lg border border-[#021024]/15 px-4 py-2.5 text-xs font-semibold text-[#021024]"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMobileOpen(false)}
+                className="w-full text-center rounded-lg bg-[#021024] px-4 py-2.5 text-xs font-semibold text-white"
+              >
+                Sign In / Join
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -1,0 +1,355 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { CheckCircle2, CreditCard, ShieldCheck, Ticket } from "lucide-react";
+import { formatMoney } from "@/lib/format";
+
+interface Category {
+  id: string;
+  name: string;
+  code: string;
+  description: string | null;
+  priceCents: number;
+  currency: string;
+}
+
+interface PaymentInstructions {
+  orangeMoney?: { number: string; name: string; instructions: string };
+  mtnMomo?: { number: string; name: string; instructions: string };
+  bankTransfer?: { bank: string; accountName: string; accountNumber: string; instructions: string };
+}
+
+export function EventCheckoutClient({
+  eventId,
+  eventName,
+  categories,
+  paymentInstructions,
+}: {
+  eventId: string;
+  eventName: string;
+  categories: Category[];
+  paymentInstructions: PaymentInstructions;
+}) {
+  const [selectedCatId, setSelectedCatId] = useState(categories[0]?.id || "");
+  const [quantity, setQuantity] = useState(1);
+  const [customerName, setCustomerName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [email, setEmail] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<
+    "orange_money" | "mtn_momo" | "bank_transfer"
+  >("orange_money");
+  const [paymentReference, setPaymentReference] = useState("");
+  const [paymentEvidenceUrl, setPaymentEvidenceUrl] = useState("");
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{
+    orderCode: string;
+    totalAmountCents: number;
+    tickets: Array<{ ticketNumber: string; secureToken: string; attendeeName: string }>;
+  } | null>(null);
+
+  const selectedCat = categories.find((c) => c.id === selectedCatId) ?? categories[0];
+  const totalCents = (selectedCat?.priceCents ?? 0) * quantity;
+
+  const fieldCls =
+    "w-full rounded-2xl border border-[#7DA0CA]/30 bg-[#F2F5F9] px-4 py-2.5 text-sm text-[#021024] focus:border-[#052659] focus:bg-white focus:outline-none";
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/public/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventId,
+          categoryId: selectedCatId,
+          quantity,
+          customerName,
+          phone,
+          whatsapp: whatsapp || phone,
+          email,
+          paymentMethod,
+          paymentReference,
+          paymentEvidenceUrl,
+          marketingConsent,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not complete checkout");
+      setConfirmation({
+        orderCode: data.order.orderCode,
+        totalAmountCents: data.order.totalAmountCents,
+        tickets: data.tickets,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Checkout failed");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (confirmation) {
+    return (
+      <div className="rounded-[24px] border border-[#5483B3]/30 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="h-7 w-7 text-[#052659] shrink-0 mt-0.5" />
+          <div>
+            <h2 className="font-display text-2xl font-bold text-[#021024]">
+              Payment Submitted for Verification
+            </h2>
+            <p className="mt-1 text-sm text-[#5483B3]">
+              Order <strong className="text-[#021024]">{confirmation.orderCode}</strong> (
+              {formatMoney(confirmation.totalAmountCents)}) for {eventName} has been received.
+              Once our finance team verifies your reference, your QR ticket will be activated and
+              sent via WhatsApp/email.
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {confirmation.tickets.map((t) => (
+            <div
+              key={t.ticketNumber}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F2F5F9] px-4 py-3"
+            >
+              <div>
+                <div className="text-sm font-bold text-[#021024]">{t.attendeeName}</div>
+                <div className="text-xs font-mono text-[#5483B3]">{t.ticketNumber}</div>
+              </div>
+              <Link
+                href={`/ticket/${t.secureToken}`}
+                className="rounded-full bg-[#052659] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#021024]"
+              >
+                View Ticket Status
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="rounded-[24px] border border-[#7DA0CA]/20 bg-white p-6 sm:p-8 shadow-sm space-y-6"
+    >
+      <div>
+        <h2 className="font-display text-xl font-bold text-[#021024] flex items-center gap-2">
+          <Ticket className="h-5 w-5 text-[#052659]" />
+          1. Select Ticket Category
+        </h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {categories.map((cat) => {
+            const active = cat.id === selectedCatId;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCatId(cat.id)}
+                className={`rounded-2xl border p-4 text-left transition ${
+                  active
+                    ? "border-[#052659] bg-[#052659] text-white"
+                    : "border-[#7DA0CA]/25 bg-[#F2F5F9] text-[#021024] hover:border-[#5483B3]"
+                }`}
+              >
+                <div className={`text-xs font-semibold ${active ? "text-[#C1E8FF]" : "text-[#5483B3]"}`}>
+                  {cat.name}
+                </div>
+                <div className="mt-1 font-display text-2xl font-bold">
+                  {formatMoney(cat.priceCents, cat.currency)}
+                </div>
+                {cat.description && (
+                  <p className={`mt-1.5 text-[11px] leading-snug ${active ? "text-[#C1E8FF]/80" : "text-[#5483B3]"}`}>
+                    {cat.description}
+                  </p>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#F2F5F9] px-5 py-3.5">
+          <div className="flex items-center gap-3">
+            <label className="text-sm font-semibold text-[#021024]">Quantity:</label>
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={quantity}
+              onChange={(e) => setQuantity(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
+              className="w-20 rounded-full border border-[#7DA0CA]/30 bg-white px-3 py-1.5 text-sm font-bold text-[#021024] text-center"
+            />
+          </div>
+          <div className="text-right">
+            <span className="text-xs text-[#5483B3] block">Total Amount Due</span>
+            <span className="font-display text-2xl font-bold text-[#052659]">
+              {formatMoney(totalCents, selectedCat?.currency || "USD")}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-[#7DA0CA]/20 pt-6">
+        <h2 className="font-display text-xl font-bold text-[#021024] mb-4">2. Attendee Details</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-semibold text-[#5483B3] mb-1.5">Full Name *</label>
+            <input
+              required
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="e.g., Marylyn Johnson"
+              className={fieldCls}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#5483B3] mb-1.5">Phone *</label>
+            <input
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+231 77 ..."
+              className={fieldCls}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#5483B3] mb-1.5">WhatsApp Number</label>
+            <input
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              placeholder="Same as phone if blank"
+              className={fieldCls}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#5483B3] mb-1.5">Email (optional)</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className={fieldCls}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-[#7DA0CA]/20 pt-6 space-y-4">
+        <h2 className="font-display text-xl font-bold text-[#021024] flex items-center gap-2">
+          <CreditCard className="h-5 w-5 text-[#052659]" />
+          3. Payment Method & Reference
+        </h2>
+
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {(
+            [
+              { id: "orange_money", label: "Orange Money" },
+              { id: "mtn_momo", label: "Lonestar MTN MoMo" },
+              { id: "bank_transfer", label: "Bank Transfer" },
+            ] as const
+          ).map((pm) => (
+            <button
+              key={pm.id}
+              type="button"
+              onClick={() => setPaymentMethod(pm.id)}
+              className={`rounded-full px-4 py-2.5 text-xs font-semibold transition ${
+                paymentMethod === pm.id
+                  ? "bg-[#052659] text-white"
+                  : "bg-[#F2F5F9] text-[#5483B3] hover:text-[#021024]"
+              }`}
+            >
+              {pm.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="rounded-2xl bg-[#C1E8FF]/40 border border-[#7DA0CA]/30 p-4 text-xs text-[#021024] space-y-1">
+          {paymentMethod === "orange_money" && paymentInstructions.orangeMoney && (
+            <>
+              <div className="font-bold text-[#052659]">
+                Orange Money: {paymentInstructions.orangeMoney.number} ({paymentInstructions.orangeMoney.name})
+              </div>
+              <p className="text-[#052659]/80">{paymentInstructions.orangeMoney.instructions}</p>
+            </>
+          )}
+          {paymentMethod === "mtn_momo" && paymentInstructions.mtnMomo && (
+            <>
+              <div className="font-bold text-[#052659]">
+                Lonestar MTN MoMo: {paymentInstructions.mtnMomo.number} ({paymentInstructions.mtnMomo.name})
+              </div>
+              <p className="text-[#052659]/80">{paymentInstructions.mtnMomo.instructions}</p>
+            </>
+          )}
+          {paymentMethod === "bank_transfer" && paymentInstructions.bankTransfer && (
+            <>
+              <div className="font-bold text-[#052659]">
+                {paymentInstructions.bankTransfer.bank} — {paymentInstructions.bankTransfer.accountName} ({paymentInstructions.bankTransfer.accountNumber})
+              </div>
+              <p className="text-[#052659]/80">{paymentInstructions.bankTransfer.instructions}</p>
+            </>
+          )}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-semibold text-[#5483B3] mb-1.5">
+              Transaction Reference / Receipt ID *
+            </label>
+            <input
+              required
+              value={paymentReference}
+              onChange={(e) => setPaymentReference(e.target.value)}
+              placeholder="e.g., OM-2026-991042"
+              className={`${fieldCls} font-mono`}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#5483B3] mb-1.5">
+              Receipt Screenshot URL (optional)
+            </label>
+            <input
+              type="url"
+              value={paymentEvidenceUrl}
+              onChange={(e) => setPaymentEvidenceUrl(e.target.value)}
+              placeholder="https://..."
+              className={fieldCls}
+            />
+          </div>
+        </div>
+
+        <label className="flex items-start gap-2.5 text-xs text-[#5483B3]">
+          <input
+            type="checkbox"
+            checked={marketingConsent}
+            onChange={(e) => setMarketingConsent(e.target.checked)}
+            className="mt-0.5 accent-[#052659]"
+          />
+          <span>Also keep me informed about future Jesse Pratt concerts and releases.</span>
+        </label>
+      </div>
+
+      {error && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          {error}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#052659] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#021024] disabled:opacity-50 transition"
+      >
+        <ShieldCheck className="h-4 w-4" />
+        {submitting
+          ? "Submitting Order..."
+          : `Submit Order & Payment Reference (${formatMoney(totalCents)})`}
+      </button>
+    </form>
+  );
+}
