@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#021024" />
+  <g stroke="#F2F7FC" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- j -->
+    <path d="M18 22 L18 44 L13 49 L9 49" />
+    <circle cx="18" cy="14" r="2.8" fill="#C1E8FF" stroke="none" />
+    <!-- p with octagonal chamfered bowl & luminous core dot -->
+    <path d="M29 22 L29 51" />
+    <path d="M29 27 L34 22 L48 22 L53 27 L53 40 L48 45 L34 45 L29 40" />
+    <circle cx="41" cy="33.5" r="3.6" fill="#C1E8FF" stroke="none" />
+  </g>
+</svg>
